@@ -1,19 +1,38 @@
 # Obs Canon
 
-Ein Minecraft Fabric Mod für Version **26.3**.
+Ein Minecraft Fabric Mod für **26.3** — inspiriert von den Orbital Strike Cannons aus Wemmbu-Videos / cubicmetre.
 
-## Status
+Mit einem speziellen Fishing Rod kannst du mächtige Shots an die Stelle feuern, auf die du schaust.
 
-Grundstruktur ist eingerichtet. Bereit für die ersten Features.
+## Features
+
+### Commands (OP-Level 2+)
+
+| Command | Beschreibung |
+|---------|--------------|
+| `/obs give <typ>` | Gibt dir den entsprechenden Rod |
+| `/obs give <spieler> <typ>` | Gibt einem anderen Spieler den Rod |
+| `/obs list` | Listet alle verfügbaren Typen |
+
+**Verfügbare Typen:**
+- `nuke` — Klassischer Nuke-Shot (Ringe aus TNT)
+- `stab` — Vertikaler Stab-Shot (Säule aus TNT)
+- `wither` — Wither-Skulls die auf das Ziel fliegen
+- `wolf` — Pack starker Wölfe am Zielpunkt
+
+### Bedienung
+
+1. `/obs give nuke` (oder einen anderen Typ)
+2. Du bekommst eine Angelrute mit farbigem Namen
+3. Schau auf einen Block (max. ~200 Blöcke entfernt)
+4. **Rechtsklick** mit der Rute → die Rute wird verbraucht und der Shot wird abgefeuert
 
 ## Setup (lokal)
 
-1. **Java 25** installieren (Minecraft 26.3 braucht Java 25).
-2. IntelliJ IDEA oder VS Code mit Java-Extension öffnen.
-3. Dieses Repo klonen.
-4. In IntelliJ: "Open" → den Ordner auswählen → Gradle importieren lassen.
-5. Rechtsklick auf `build.gradle` → "Reload Gradle Project".
-6. Run-Config "Minecraft Client" starten (wird von Loom erzeugt).
+1. **Java 25** installieren
+2. Repo klonen
+3. Mit IntelliJ öffnen → Gradle importieren
+4. Run-Config "Minecraft Client" starten
 
 ## Build
 
@@ -21,11 +40,8 @@ Grundstruktur ist eingerichtet. Bereit für die ersten Features.
 ./gradlew build
 ```
 
-Das fertige Mod-JAR liegt dann in `build/libs/`.
+JAR liegt in `build/libs/`.
 
-## Was als Nächstes?
+---
 
-- Ersten Item / Block hinzufügen
-- Oder sag mir, was der Mod können soll (z.B. Obsidian-Kanone, spezielle Blöcke, Commands...)
-
-Viel Spaß beim Modden!
+Viel Spaß beim Zerlegen der Welt 💥
