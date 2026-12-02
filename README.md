@@ -1,46 +1,71 @@
 # Obs Canon
 
-Ein Minecraft Fabric Mod für **26.3** — inspiriert von den Orbital Strike Cannons aus Wemmbu-Videos / cubicmetre und dem Wither Cannon aus Spoke's Unstable SMP.
+**Fabric Mod für Minecraft 26.3**
 
-Mit einem speziellen Fishing Rod kannst du mächtige Shots an die Stelle feuern, auf die du schaust.
+Orbital Strike Cannons mit speziellen Angelruten — inspiriert von Wemmbu / cubicmetre und dem Wither Cannon aus Spoke's Unstable SMP.
+
+---
 
 ## Features
 
-### Commands (OP-Level 2+)
+### Commands (benötigt OP-Level 2+)
 
-| Command | Beschreibung |
-|---------|--------------|
-| `/obs give <typ>` | Gibt dir den entsprechenden Rod |
-| `/obs give <spieler> <typ>` | Gibt einem anderen Spieler den Rod |
-| `/obs list` | Listet alle verfügbaren Typen |
+| Command                        | Beschreibung                              |
+|--------------------------------|-------------------------------------------|
+| `/obs give <typ>`              | Gibt dir den Rod des gewählten Typs       |
+| `/obs give <spieler> <typ>`    | Gibt einem anderen Spieler den Rod        |
+| `/obs list`                    | Zeigt alle verfügbaren Typen              |
 
-**Verfügbare Typen:**
-- `nuke` — Klassischer Nuke-Shot (Ringe aus TNT)
-- `stab` — Vertikaler Stab-Shot (Säule aus TNT)
-- `wither` — **Spoke-Style Orbital Wither Cannon** (blaue Wither-Skulls in einer Dom-Formation, die von oben regnen)
-- `wolf` — Pack starker Wölfe am Zielpunkt
+### Verfügbare Shot-Typen
 
-### Bedienung
+| Typ       | Name            | Effekt                                                                 |
+|-----------|-----------------|------------------------------------------------------------------------|
+| `nuke`    | Nuke Shot       | Mehrere Ringe aus TNT über dem Ziel                                    |
+| `stab`    | Stab Shot       | Vertikale TNT-Säule von oben bis zum Ziel                              |
+| `wither`  | Wither Cannon   | Spoke-Style: Dom aus blauen (dangerous) Wither-Skulls regnet von oben  |
+| `wolf`    | Wolf Rod        | Spawnt ein Pack stark gebuffter Wölfe am Zielpunkt                     |
 
-1. `/obs give nuke` (oder einen anderen Typ)
+### So funktioniert es
+
+1. Hole dir einen Rod mit `/obs give <typ>`
 2. Du bekommst eine Angelrute mit farbigem Namen
-3. Schau auf einen Block (max. ~200 Blöcke entfernt)
-4. **Rechtsklick** mit der Rute → die Rute wird verbraucht und der Shot wird abgefeuert
+3. Schau auf einen Block (Reichweite ca. 200 Blöcke)
+4. **Rechtsklick** → die Rute wird verbraucht und der Shot wird abgefeuert
 
-## Setup (lokal)
+---
 
-1. **Java 25** installieren
-2. Repo klonen
-3. Mit IntelliJ öffnen → Gradle importieren
-4. Run-Config "Minecraft Client" starten
+## Installation / Setup
 
-## Build
+### Voraussetzungen
+- Java **25**
+- Minecraft **26.3**
+- Fabric Loader + Fabric API
 
+### Entwicklung (IntelliJ)
+1. Repo klonen
+2. Mit IntelliJ öffnen
+3. Gradle-Projekt importieren lassen
+4. Run-Config **Minecraft Client** starten
+
+### Build
 ```bash
 ./gradlew build
 ```
+Das fertige JAR liegt danach in `build/libs/`.
 
-JAR liegt in `build/libs/`.
+---
+
+## Projektstruktur (wichtigste Dateien)
+
+```
+src/main/java/com/woody/obscanon/
+├── ObsCanonMod.java          ← Haupteinstieg
+├── ShotType.java             ← Typen + Rod-Erstellung
+├── StrikeExecutor.java       ← Die eigentlichen Shots
+├── RodUseHandler.java        ← Rechtsklick-Erkennung
+└── command/
+    └── ObsCanonCommand.java   ← /obs Command
+```
 
 ---
 
