@@ -28,13 +28,23 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 | `minecart`   | TNT Minecart Shot  | Rings of primed TNT Minecarts                                          |
 | `boss`       | Boss Cannon        | Spawns Withers + Wardens at the target                                 |
 | `withernuke` | Wither Nuke        | Blue wither skull dome + TNT rings combined                            |
+| `arrow`      | Arrow Shot         | Dense rain of critical arrows from above                               |
+| `stasis`     | Stasis Rod         | Save your current position, later teleport back to it                  |
 
-### How to use
+### How to use (normal rods)
 
 1. Run `/obs give <type>` (e.g. `/obs give nuke`)
 2. You receive a fishing rod with a colored name
 3. Look at a block (up to ~200 blocks away)
 4. **Right-click** → the rod is consumed and the strike is fired at the target
+
+### How to use the Stasis Rod
+
+1. `/obs give stasis`
+2. **Right-click** once → saves your **current position** (name changes to "Stasis Rod (Set)")
+3. Later **right-click** again → you get teleported back to the saved point and the rod resets
+
+This is useful as an escape tool / temporary home point.
 
 ---
 
@@ -70,7 +80,7 @@ src/main/java/com/woody/obscanon/
 ├── ObsCanonMod.java          ← Main entry point
 ├── ShotType.java             ← Shot types + rod creation
 ├── StrikeExecutor.java       ← Actual strike effects
-├── RodUseHandler.java        ← Right-click detection
+├── RodUseHandler.java        ← Right-click + Stasis logic
 └── command/
     └── ObsCanonCommand.java   ← /obs command
 ```
