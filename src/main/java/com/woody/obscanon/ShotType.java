@@ -17,7 +17,9 @@ public enum ShotType {
     WOLF("wolf", "Wolf Rod", "§aWolf Rod"),
     MINECART("minecart", "TNT Minecart Shot", "§eTNT Minecart Shot"),
     BOSS("boss", "Boss Cannon", "§4Boss Cannon"),
-    WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke");
+    WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke"),
+    ARROW("arrow", "Arrow Shot", "§bArrow Shot"),
+    STASIS("stasis", "Stasis Rod", "§3Stasis Rod");
 
     private final String id;
     private final String displayName;
@@ -56,10 +58,8 @@ public enum ShotType {
     public ItemStack createRod() {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);
 
-        // Set custom name
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(coloredName));
 
-        // Store type in custom data so we can reliably detect it later
         CompoundTag tag = new CompoundTag();
         tag.putString("obs_canon_type", id);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
