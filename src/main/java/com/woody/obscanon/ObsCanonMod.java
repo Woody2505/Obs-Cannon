@@ -15,7 +15,7 @@ public class ObsCanonMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Obs Canon wird geladen...");
+		LOGGER.info("Loading Obs Canon...");
 
 		// Register the /obs command
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
@@ -25,7 +25,7 @@ public class ObsCanonMod implements ModInitializer {
 		// Register the fishing rod use handler
 		RodUseHandler.register();
 
-		LOGGER.info("Obs Canon geladen! Nutze /obs give <nuke|stab|wither|wolf>");
+		LOGGER.info("Obs Canon loaded! Use /obs give <nuke|stab|wither|wolf>");
 	}
 
 	public static Identifier id(String path) {
