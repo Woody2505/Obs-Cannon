@@ -80,24 +80,56 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Wither-style: shoots several wither skulls that explode on impact / after short time.
+     * Spoke-style Orbital Wither Cannon (Unstable SMP):
+     * Spawns a large dome of blue (dangerous) wither skulls high above the target.
+     * They rain / expand downward, destroy obsidian/water/lava and apply wither.
      */
     private static void fireWither(ServerLevel level, BlockPos target) {
-        Vec3 targetPos = Vec3.atCenterOf(target);
+        double centerX = target.getX() + 0.5;
+        double centerZ = target.getZ() + 0.5;
+        double originY = Math.min(level.getMaxY() - 5, target.getY() + 45.0);
 
-        for (int i = 0; i < 12; i++) {
-            double angle = 2 * Math.PI * i / 12.0;
-            double spawnX = target.getX() + 0.5 + Math.cos(angle) * 4;
-            double spawnZ = target.getZ() + 0.5 + Math.sin(angle) * 4;
-            double spawnY = target.getY() + 25 + RANDOM.nextInt(10);
+        // Number of skulls – not too crazy for performance, still looks like a real barrage
+        int skullCount = 80;
+
+        // Golden-angle distribution for even dome coverage (Fibonacci sphere style)
+        double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0)); // ~2.399
+
+        for (int i = 0; i < skullCount; i++) {
+            // y goes from ~0.15 (near top of lower hemisphere) to ~0.85
+            double t = (double) i / (skullCount - 1);
+            double yOffset = 0.15 + t * 0.7;           // 0.15 → 0.85
+            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * 18.0; // max radius ~18 blocks
+
+            double theta = i * goldenAngle;
+
+            double spawnX = centerX + radiusAtY * Math.cos(theta);
+            double spawnZ = centerZ + radiusAtY * Math.sin(theta);
+            double spawnY = originY - yOffset * 12.0; // dome hangs a bit below originY
+
+            // Small random jitter so it doesn't look perfectly regular
+            spawnX += (RANDOM.nextDouble() - 0.5) * 1.8;
+            spawnY += (RANDOM.nextDouble() - 0.5) * 1.5;
+            spawnZ += (RANDOM.nextDouble() - 0.5) * 1.8;
 
             WitherSkull skull = EntityType.WITHER_SKULL.create(level);
             if (skull == null) continue;
 
             skull.setPos(spawnX, spawnY, spawnZ);
-            Vec3 direction = targetPos.subtract(spawnX, spawnY, spawnZ).normalize().scale(1.4);
+
+            // Make them blue / dangerous (breaks more blocks, stronger explosion)
+            skull.setDangerous(true);
+
+            // Direction: mostly downward + slight outward expansion
+            Vec3 toTarget = new Vec3(centerX - spawnX, (target.getY() + 1) - spawnY, centerZ - spawnZ);
+            Vec3 direction = toTarget.normalize().scale(0.9 + RANDOM.nextDouble() * 0.4);
+
+            // Extra downward push
+            direction = direction.add(0, -0.35, 0);
+
             skull.setDeltaMovement(direction);
-            skull.setOwner(null); // dangerous skulls
+            skull.setOwner(null);
+
             level.addFreshEntity(skull);
         }
     }
