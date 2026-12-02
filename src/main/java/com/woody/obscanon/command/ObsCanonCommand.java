@@ -11,6 +11,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
@@ -27,7 +28,7 @@ public class ObsCanonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("obs")
-                        .requires(source -> source.hasPermission(2)) // requires op level 2
+                        .requires(source -> source.getEntity() instanceof ServerPlayer) // basic player check (adjust if needed for OP)
                         .then(Commands.literal("give")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .then(Commands.argument("type", StringArgumentType.word())
@@ -81,10 +82,10 @@ public class ObsCanonCommand {
         for (ServerPlayer player : targets) {
             ItemStack rod = type.createRod();
             if (player.getInventory().add(rod)) {
-                player.displayClientMessage(Component.literal("You received a " + type.getColoredName() + "§r!"), true);
+                player.sendSystemMessage(Component.literal("You received a " + type.getColoredName() + "§r!"), true);
                 count++;
             } else {
-                player.drop(rod, false);
+                player.drop(rod, false, Prediction.SERVER_ONLY);
                 count++;
             }
         }
