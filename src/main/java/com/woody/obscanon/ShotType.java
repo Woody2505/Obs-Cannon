@@ -85,6 +85,6 @@ public enum ShotType {
             return null;
         }
 
-        return fromId(tag.getString("obs_canon_type"));
+        return fromId(tag.getStringOr("obs_canon_type", ""));
     }
 }
