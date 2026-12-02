@@ -1,6 +1,6 @@
 # Obs Canon
 
-Ein Minecraft Fabric Mod für **26.3** — inspiriert von den Orbital Strike Cannons aus Wemmbu-Videos / cubicmetre.
+Ein Minecraft Fabric Mod für **26.3** — inspiriert von den Orbital Strike Cannons aus Wemmbu-Videos / cubicmetre und dem Wither Cannon aus Spoke's Unstable SMP.
 
 Mit einem speziellen Fishing Rod kannst du mächtige Shots an die Stelle feuern, auf die du schaust.
 
@@ -17,7 +17,7 @@ Mit einem speziellen Fishing Rod kannst du mächtige Shots an die Stelle feuern,
 **Verfügbare Typen:**
 - `nuke` — Klassischer Nuke-Shot (Ringe aus TNT)
 - `stab` — Vertikaler Stab-Shot (Säule aus TNT)
-- `wither` — Wither-Skulls die auf das Ziel fliegen
+- `wither` — **Spoke-Style Orbital Wither Cannon** (blaue Wither-Skulls in einer Dom-Formation, die von oben regnen)
 - `wolf` — Pack starker Wölfe am Zielpunkt
 
 ### Bedienung
