@@ -29,7 +29,7 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 | `boss`       | Boss Cannon        | Spawns Withers + Wardens at the target                                 |
 | `withernuke` | Wither Nuke        | Blue wither skull dome + TNT rings combined                            |
 | `arrow`      | Arrow Shot         | Dense rain of critical arrows from above                               |
-| `stasis`     | Stasis Rod         | Save your current position, later teleport back to it                  |
+| `stasis`     | Stasis Rod         | Save your current position, later teleport back (then breaks)          |
 
 ### How to use (normal rods)
 
@@ -42,9 +42,9 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 
 1. `/obs give stasis`
 2. **Right-click** once → saves your **current position** (name changes to "Stasis Rod (Set)")
-3. Later **right-click** again → you get teleported back to the saved point and the rod resets
+3. Later **right-click** again → you get teleported back to the saved point **and the rod breaks**
 
-This is useful as an escape tool / temporary home point.
+Useful as a one-time escape tool.
 
 ---
 
