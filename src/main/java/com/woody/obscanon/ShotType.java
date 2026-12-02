@@ -53,18 +53,34 @@ public enum ShotType {
     }
 
     /**
-     * Creates a fishing rod ItemStack configured for this shot type.
+     * Creates a fishing rod ItemStack configured for this shot type and tier (1-3).
+     * Stasis ignores tier.
      */
-    public ItemStack createRod() {
+    public ItemStack createRod(int tier) {
+        tier = Math.max(1, Math.min(3, tier));
+        if (this == STASIS) tier = 1;
+
         ItemStack stack = new ItemStack(Items.FISHING_ROD);
 
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(coloredName));
+        String name = coloredName;
+        if (this != STASIS && tier > 1) {
+            name += " " + (tier == 2 ? "II" : "III");
+        }
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
 
         CompoundTag tag = new CompoundTag();
         tag.putString("obs_canon_type", id);
+        if (this != STASIS) {
+            tag.putInt("obs_canon_tier", tier);
+        }
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
         return stack;
+    }
+
+    /** Convenience: tier 1 */
+    public ItemStack createRod() {
+        return createRod(1);
     }
 
     /**
@@ -86,5 +102,19 @@ public enum ShotType {
         }
 
         return fromId(tag.getStringOr("obs_canon_type", ""));
+    }
+
+    /**
+     * Returns the tier stored on the rod (1-3). Defaults to 1.
+     */
+    public static int getTierFromStack(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return 1;
+
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return 1;
+
+        CompoundTag tag = customData.copyTag();
+        int tier = tag.getIntOr("obs_canon_tier", 1);
+        return Math.max(1, Math.min(3, tier));
     }
 }
