@@ -1,72 +1,77 @@
 # Obs Canon
 
-**Fabric Mod für Minecraft 26.3**
+**Fabric mod for Minecraft 26.3**
 
-Orbital Strike Cannons mit speziellen Angelruten — inspiriert von Wemmbu / cubicmetre und dem Wither Cannon aus Spoke's Unstable SMP.
+Call down devastating orbital strikes using special fishing rods.  
+Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither Cannon from Spoke's Unstable SMP.
 
 ---
 
 ## Features
 
-### Commands (benötigt OP-Level 2+)
+### Commands (requires OP level 2+)
 
-| Command                        | Beschreibung                              |
-|--------------------------------|-------------------------------------------|
-| `/obs give <typ>`              | Gibt dir den Rod des gewählten Typs       |
-| `/obs give <spieler> <typ>`    | Gibt einem anderen Spieler den Rod        |
-| `/obs list`                    | Zeigt alle verfügbaren Typen              |
+| Command                     | Description                              |
+|-----------------------------|------------------------------------------|
+| `/obs give <type>`          | Gives you the selected rod               |
+| `/obs give <player> <type>` | Gives the selected rod to another player |
+| `/obs list`                 | Lists all available shot types           |
 
-### Verfügbare Shot-Typen
+### Available Shot Types
 
-| Typ       | Name            | Effekt                                                                 |
-|-----------|-----------------|------------------------------------------------------------------------|
-| `nuke`    | Nuke Shot       | Mehrere Ringe aus TNT über dem Ziel                                    |
-| `stab`    | Stab Shot       | Vertikale TNT-Säule von oben bis zum Ziel                              |
-| `wither`  | Wither Cannon   | Spoke-Style: Dom aus blauen (dangerous) Wither-Skulls regnet von oben  |
-| `wolf`    | Wolf Rod        | Spawnt ein Pack stark gebuffter Wölfe am Zielpunkt                     |
+| Type     | Name          | Effect                                                                 |
+|----------|---------------|------------------------------------------------------------------------|
+| `nuke`   | Nuke Shot     | Multiple rings of TNT above the target                                 |
+| `stab`   | Stab Shot     | Vertical column of TNT from high above down to the target              |
+| `wither` | Wither Cannon | Spoke-style: dome of blue (dangerous) wither skulls raining from above |
+| `wolf`   | Wolf Rod      | Spawns a pack of heavily buffed wolves at the target                   |
 
-### So funktioniert es
+### How to use
 
-1. Hole dir einen Rod mit `/obs give <typ>`
-2. Du bekommst eine Angelrute mit farbigem Namen
-3. Schau auf einen Block (Reichweite ca. 200 Blöcke)
-4. **Rechtsklick** → die Rute wird verbraucht und der Shot wird abgefeuert
+1. Run `/obs give <type>` (e.g. `/obs give nuke`)
+2. You receive a fishing rod with a colored name
+3. Look at a block (up to ~200 blocks away)
+4. **Right-click** → the rod is consumed and the strike is fired at the target
 
 ---
 
-## Installation / Setup
+## Requirements
 
-### Voraussetzungen
 - Java **25**
 - Minecraft **26.3**
 - Fabric Loader + Fabric API
 
-### Entwicklung (IntelliJ)
-1. Repo klonen
-2. Mit IntelliJ öffnen
-3. Gradle-Projekt importieren lassen
-4. Run-Config **Minecraft Client** starten
+---
+
+## Development Setup
+
+1. Clone the repository
+2. Open it in IntelliJ IDEA
+3. Let Gradle import the project
+4. Use the **Minecraft Client** run configuration
 
 ### Build
+
 ```bash
 ./gradlew build
 ```
-Das fertige JAR liegt danach in `build/libs/`.
+
+The finished JAR will be in `build/libs/`.
 
 ---
 
-## Projektstruktur (wichtigste Dateien)
+## Project Structure
 
 ```
 src/main/java/com/woody/obscanon/
-├── ObsCanonMod.java          ← Haupteinstieg
-├── ShotType.java             ← Typen + Rod-Erstellung
-├── StrikeExecutor.java       ← Die eigentlichen Shots
-├── RodUseHandler.java        ← Rechtsklick-Erkennung
+├── ObsCanonMod.java          ← Main entry point
+├── ShotType.java             ← Shot types + rod creation
+├── StrikeExecutor.java       ← Actual strike effects
+├── RodUseHandler.java        ← Right-click detection
 └── command/
-    └── ObsCanonCommand.java   ← /obs Command
+    └── ObsCanonCommand.java   ← /obs command
 ```
 
 ---
 
-Viel Spaß beim Zerlegen der Welt 💥
+Have fun destroying the world 💥
