@@ -67,16 +67,18 @@ public final class RodUseHandler {
         }
 
         BlockPos target = hit.getBlockPos();
+        int tier = ShotType.getTierFromStack(stack);
 
         // Consume the rod (one-time use)
         stack.shrink(1);
 
+        String tierSuffix = tier > 1 ? " (Tier " + tier + ")" : "";
         serverPlayer.sendSystemMessage(
-                Component.literal("§eFiring " + type.getDisplayName() + "..."),
+                Component.literal("§eFiring " + type.getDisplayName() + tierSuffix + "..."),
                 true
         );
 
-        StrikeExecutor.fire(serverPlayer, serverLevel, target, type);
+        StrikeExecutor.fire(serverPlayer, serverLevel, target, type, tier);
 
         return InteractionResult.SUCCESS;
     }
