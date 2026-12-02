@@ -19,12 +19,15 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 
 ### Available Shot Types
 
-| Type     | Name          | Effect                                                                 |
-|----------|---------------|------------------------------------------------------------------------|
-| `nuke`   | Nuke Shot     | Multiple rings of TNT above the target                                 |
-| `stab`   | Stab Shot     | Vertical column of TNT from high above down to the target              |
-| `wither` | Wither Cannon | Spoke-style: dome of blue (dangerous) wither skulls raining from above |
-| `wolf`   | Wolf Rod      | Spawns a pack of heavily buffed wolves at the target                   |
+| Type         | Name               | Effect                                                                 |
+|--------------|--------------------|------------------------------------------------------------------------|
+| `nuke`       | Nuke Shot          | Multiple rings of TNT above the target                                 |
+| `stab`       | Stab Shot          | Vertical column of TNT from high above down to the target              |
+| `wither`     | Wither Cannon      | Spoke-style: dome of blue (dangerous) wither skulls raining from above |
+| `wolf`       | Wolf Rod           | Spawns a pack of heavily buffed wolves at the target                   |
+| `minecart`   | TNT Minecart Shot  | Rings of primed TNT Minecarts                                          |
+| `boss`       | Boss Cannon        | Spawns Withers + Wardens at the target                                 |
+| `withernuke` | Wither Nuke        | Blue wither skull dome + TNT rings combined                            |
 
 ### How to use
 
