@@ -1,6 +1,7 @@
 package com.woody.obscanon.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -28,18 +29,24 @@ public class ObsCanonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("obs")
-                        .requires(source -> source.getEntity() instanceof ServerPlayer) // basic player check (adjust if needed for OP)
+                        .requires(source -> source.getEntity() instanceof ServerPlayer)
                         .then(Commands.literal("give")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .then(Commands.argument("type", StringArgumentType.word())
                                                 .suggests(SHOT_SUGGESTIONS)
-                                                .executes(ObsCanonCommand::give)
+                                                .executes(ctx -> give(ctx, 1))
+                                                .then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
+                                                        .executes(ctx -> give(ctx, IntegerArgumentType.getInteger(ctx, "tier")))
+                                                )
                                         )
                                 )
-                                // Convenience: /obs give <type> (gives to self)
+                                // Convenience: /obs give <type> [tier] (gives to self)
                                 .then(Commands.argument("type", StringArgumentType.word())
                                         .suggests(SHOT_SUGGESTIONS)
-                                        .executes(ObsCanonCommand::giveSelf)
+                                        .executes(ctx -> giveSelf(ctx, 1))
+                                        .then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
+                                                .executes(ctx -> giveSelf(ctx, IntegerArgumentType.getInteger(ctx, "tier")))
+                                        )
                                 )
                         )
                         .then(Commands.literal("list")
@@ -48,6 +55,7 @@ public class ObsCanonCommand {
                                     for (ShotType t : ShotType.values()) {
                                         sb.append(t.getId()).append(" ");
                                     }
+                                    sb.append("| Use /obs give <type> [1|2|3] (tier 2=3x, tier 3=9x)");
                                     ctx.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
                                     return 1;
                                 })
@@ -55,26 +63,26 @@ public class ObsCanonCommand {
         );
     }
 
-    private static int giveSelf(CommandContext<CommandSourceStack> ctx) {
+    private static int giveSelf(CommandContext<CommandSourceStack> ctx, int tier) {
         ServerPlayer player = ctx.getSource().getPlayer();
         if (player == null) {
             ctx.getSource().sendFailure(Component.literal("Only players can use this command this way."));
             return 0;
         }
-        return giveToPlayers(ctx, java.util.List.of(player));
+        return giveToPlayers(ctx, java.util.List.of(player), tier);
     }
 
-    private static int give(CommandContext<CommandSourceStack> ctx) {
+    private static int give(CommandContext<CommandSourceStack> ctx, int tier) {
         try {
             Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
-            return giveToPlayers(ctx, targets);
+            return giveToPlayers(ctx, targets, tier);
         } catch (Exception e) {
             ctx.getSource().sendFailure(Component.literal("Error resolving targets: " + e.getMessage()));
             return 0;
         }
     }
 
-    private static int giveToPlayers(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
+    private static int giveToPlayers(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets, int tier) {
         String typeId = StringArgumentType.getString(ctx, "type");
         ShotType type = ShotType.fromId(typeId);
 
@@ -83,11 +91,14 @@ public class ObsCanonCommand {
             return 0;
         }
 
+        if (type == ShotType.STASIS) tier = 1; // stasis has no tiers
+
         int count = 0;
         for (ServerPlayer player : targets) {
-            ItemStack rod = type.createRod();
+            ItemStack rod = type.createRod(tier);
             if (player.getInventory().add(rod)) {
-                player.sendSystemMessage(Component.literal("You received a " + type.getColoredName() + "§r!"), true);
+                String tierInfo = (type != ShotType.STASIS && tier > 1) ? " (Tier " + tier + ")" : "";
+                player.sendSystemMessage(Component.literal("You received a " + type.getColoredName() + tierInfo + "§r!"), true);
                 count++;
             } else {
                 player.drop(rod, false, Prediction.SERVER_ONLY);
@@ -96,7 +107,9 @@ public class ObsCanonCommand {
         }
 
         final int given = count;
-        ctx.getSource().sendSuccess(() -> Component.literal("Gave " + given + "x " + type.getDisplayName()), true);
+        final int finalTier = tier;
+        ctx.getSource().sendSuccess(() -> Component.literal("Gave " + given + "x " + type.getDisplayName() +
+                (type != ShotType.STASIS && finalTier > 1 ? " (Tier " + finalTier + ")" : "")), true);
         return given;
     }
 }
