@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "obs-canon",
+	"version": "${version}",
+	"name": "Obs Canon",
+	"description": "Obs Canon - ein Minecraft Fabric Mod",
+	"authors": [
+		"Woody2505"
+	],
+	"contact": {
+		"sources": "https://github.com/Woody2505/Obs-Canon-"
+	},
+	"license": "MIT",
+	"icon": "assets/obs-canon/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.woody.obscanon.ObsCanonMod"
+		],
+		"client": [
+			"com.woody.obscanon.client.ObsCanonClient"
+		]
+	},
+	"mixins": [
+		"obs-canon.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
