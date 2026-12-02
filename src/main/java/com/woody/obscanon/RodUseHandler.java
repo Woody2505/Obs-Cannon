@@ -59,7 +59,7 @@ public final class RodUseHandler {
         BlockHitResult hit = raycast(serverPlayer, MAX_RANGE);
 
         if (hit.getType() != HitResult.Type.BLOCK) {
-            serverPlayer.displayClientMessage(
+            serverPlayer.sendSystemMessage(
                     Component.literal("§cNo valid target in range (max " + (int) MAX_RANGE + " blocks)."),
                     true
             );
@@ -71,7 +71,7 @@ public final class RodUseHandler {
         // Consume the rod (one-time use)
         stack.shrink(1);
 
-        serverPlayer.displayClientMessage(
+        serverPlayer.sendSystemMessage(
                 Component.literal("§eFiring " + type.getDisplayName() + "..."),
                 true
         );
@@ -97,7 +97,7 @@ public final class RodUseHandler {
             tag.putDouble("stasis_x", player.getX());
             tag.putDouble("stasis_y", player.getY());
             tag.putDouble("stasis_z", player.getZ());
-            tag.putString("stasis_dim", level.dimension().location().toString());
+            tag.putString("stasis_dim", level.dimension().identifier().toString());
 
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
@@ -105,23 +105,23 @@ public final class RodUseHandler {
             stack.set(DataComponents.CUSTOM_NAME,
                     Component.literal("§3Stasis Rod §7(Set)"));
 
-            player.displayClientMessage(
+            player.sendSystemMessage(
                     Component.literal("§aStasis point saved at your current location!"),
                     true
             );
             return InteractionResult.SUCCESS;
         } else {
             // Teleport back and break the rod
-            double x = tag.getDouble("stasis_x");
-            double y = tag.getDouble("stasis_y");
-            double z = tag.getDouble("stasis_z");
+            double x = tag.getDoubleOr("stasis_x", 0.0);
+            double y = tag.getDoubleOr("stasis_y", 0.0);
+            double z = tag.getDoubleOr("stasis_z", 0.0);
 
             player.teleportTo(x, y, z);
 
             // Consume the rod after teleporting
             stack.shrink(1);
 
-            player.displayClientMessage(
+            player.sendSystemMessage(
                     Component.literal("§bTeleported to stasis point!"),
                     true
             );
