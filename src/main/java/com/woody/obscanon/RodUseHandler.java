@@ -52,7 +52,10 @@ public final class RodUseHandler {
         BlockHitResult hit = raycast(serverPlayer, MAX_RANGE);
 
         if (hit.getType() != HitResult.Type.BLOCK) {
-            serverPlayer.displayClientMessage(Component.literal("§cKein gültiges Ziel in Reichweite (max " + (int) MAX_RANGE + " Blöcke)."), true);
+            serverPlayer.displayClientMessage(
+                    Component.literal("§cNo valid target in range (max " + (int) MAX_RANGE + " blocks)."),
+                    true
+            );
             return InteractionResult.FAIL;
         }
 
@@ -63,7 +66,7 @@ public final class RodUseHandler {
 
         // Fire!
         serverPlayer.displayClientMessage(
-                Component.literal("§e" + type.getDisplayName() + " wird abgefeuert..."),
+                Component.literal("§eFiring " + type.getDisplayName() + "..."),
                 true
         );
 
