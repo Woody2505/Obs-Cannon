@@ -27,7 +27,7 @@ public class ObsCanonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("obs")
-                        .requires(source -> source.hasPermission(2)) // op level 2
+                        .requires(source -> source.hasPermission(2)) // requires op level 2
                         .then(Commands.literal("give")
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .then(Commands.argument("type", StringArgumentType.word())
@@ -35,15 +35,15 @@ public class ObsCanonCommand {
                                                 .executes(ObsCanonCommand::give)
                                         )
                                 )
-                                // Convenience: /obs give <type>  (gives to self)
+                                // Convenience: /obs give <type> (gives to self)
                                 .then(Commands.argument("type", StringArgumentType.word())
                                         .suggests(SHOT_SUGGESTIONS)
-                                        .executes(ctx -> giveSelf(ctx))
+                                        .executes(ObsCanonCommand::giveSelf)
                                 )
                         )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
-                                    StringBuilder sb = new StringBuilder("Verfügbare Shots: ");
+                                    StringBuilder sb = new StringBuilder("Available shots: ");
                                     for (ShotType t : ShotType.values()) {
                                         sb.append(t.getId()).append(" ");
                                     }
@@ -57,7 +57,7 @@ public class ObsCanonCommand {
     private static int giveSelf(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = ctx.getSource().getPlayer();
         if (player == null) {
-            ctx.getSource().sendFailure(Component.literal("Nur Spieler können diesen Befehl so benutzen."));
+            ctx.getSource().sendFailure(Component.literal("Only players can use this command this way."));
             return 0;
         }
         return giveToPlayers(ctx, java.util.List.of(player));
@@ -73,7 +73,7 @@ public class ObsCanonCommand {
         ShotType type = ShotType.fromId(typeId);
 
         if (type == null) {
-            ctx.getSource().sendFailure(Component.literal("Unbekannter Typ: " + typeId + " — nutze /obs list"));
+            ctx.getSource().sendFailure(Component.literal("Unknown type: " + typeId + " — use /obs list"));
             return 0;
         }
 
@@ -81,7 +81,7 @@ public class ObsCanonCommand {
         for (ServerPlayer player : targets) {
             ItemStack rod = type.createRod();
             if (player.getInventory().add(rod)) {
-                player.displayClientMessage(Component.literal("Du hast einen " + type.getColoredName() + "§r erhalten!"), true);
+                player.displayClientMessage(Component.literal("You received a " + type.getColoredName() + "§r!"), true);
                 count++;
             } else {
                 player.drop(rod, false);
@@ -90,7 +90,7 @@ public class ObsCanonCommand {
         }
 
         final int given = count;
-        ctx.getSource().sendSuccess(() -> Component.literal("Gegeben: " + given + "x " + type.getDisplayName()), true);
+        ctx.getSource().sendSuccess(() -> Component.literal("Gave " + given + "x " + type.getDisplayName()), true);
         return given;
     }
 }
