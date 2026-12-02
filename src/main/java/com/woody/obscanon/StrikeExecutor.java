@@ -21,6 +21,7 @@ import java.util.Random;
 
 /**
  * Responsible for actually spawning the different orbital strike effects.
+ * Tier 1 = 1x, Tier 2 = 3x, Tier 3 = 9x strength (more entities / stronger effects).
  */
 public final class StrikeExecutor {
 
@@ -28,24 +29,36 @@ public final class StrikeExecutor {
 
     private StrikeExecutor() {}
 
-    public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type) {
+    public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type, int tier) {
+        int factor = switch (Math.max(1, Math.min(3, tier))) {
+            case 2 -> 3;
+            case 3 -> 9;
+            default -> 1;
+        };
+
         switch (type) {
-            case NUKE -> fireNuke(level, target);
-            case STAB -> fireStab(level, target);
-            case WITHER -> fireWither(level, target);
-            case WOLF -> fireWolf(level, target, player);
-            case MINECART -> fireMinecart(level, target);
-            case BOSS -> fireBoss(level, target);
-            case WITHERNUKE -> fireWitherNuke(level, target);
-            case ARROW -> fireArrow(level, target);
+            case NUKE -> fireNuke(level, target, factor);
+            case STAB -> fireStab(level, target, factor);
+            case WITHER -> fireWither(level, target, factor);
+            case WOLF -> fireWolf(level, target, player, factor);
+            case MINECART -> fireMinecart(level, target, factor);
+            case BOSS -> fireBoss(level, target, factor);
+            case WITHERNUKE -> fireWitherNuke(level, target, factor);
+            case ARROW -> fireArrow(level, target, factor);
             case STASIS -> {} // handled specially in RodUseHandler
         }
 
-        ObsCanonMod.LOGGER.info("{} fired {} at {}", player.getName().getString(), type.getDisplayName(), target);
+        ObsCanonMod.LOGGER.info("{} fired {} (tier {}, factor {}) at {}",
+                player.getName().getString(), type.getDisplayName(), tier, factor, target);
+    }
+
+    // Backward compatible overload (tier 1)
+    public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type) {
+        fire(player, level, target, type, 1);
     }
 
     /** Classic nuke: several rings of TNT above the target. */
-    private static void fireNuke(ServerLevel level, BlockPos target) {
+    private static void fireNuke(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 60);
@@ -57,7 +70,7 @@ public final class StrikeExecutor {
 
         for (int r = 0; r < radii.length; r++) {
             int radius = radii[r];
-            int count = counts[r];
+            int count = counts[r] * factor;
             for (int i = 0; i < count; i++) {
                 double angle = 2 * Math.PI * i / count;
                 double x = centerX + 0.5 + radius * Math.cos(angle);
@@ -69,32 +82,35 @@ public final class StrikeExecutor {
     }
 
     /** Stab shot: vertical column of TNT. */
-    private static void fireStab(ServerLevel level, BlockPos target) {
+    private static void fireStab(ServerLevel level, BlockPos target, int factor) {
         int x = target.getX();
         int z = target.getZ();
         int topY = Math.min(level.getMaxY() - 5, target.getY() + 80);
         int bottomY = Math.max(level.getMinY() + 5, target.getY() - 5);
 
-        for (int y = topY; y >= bottomY; y -= 3) {
-            double offsetX = (RANDOM.nextDouble() - 0.5) * 1.5;
-            double offsetZ = (RANDOM.nextDouble() - 0.5) * 1.5;
-            spawnTnt(level, x + 0.5 + offsetX, y, z + 0.5 + offsetZ, 40 + (topY - y) / 4);
+        int step = Math.max(1, 3 - factor / 3); // denser for higher tiers
+        for (int y = topY; y >= bottomY; y -= step) {
+            for (int extra = 0; extra < factor; extra++) {
+                double offsetX = (RANDOM.nextDouble() - 0.5) * 1.5;
+                double offsetZ = (RANDOM.nextDouble() - 0.5) * 1.5;
+                spawnTnt(level, x + 0.5 + offsetX, y, z + 0.5 + offsetZ, 40 + (topY - y) / 4);
+            }
         }
     }
 
     /** Spoke-style orbital wither cannon (blue skulls dome). */
-    private static void fireWither(ServerLevel level, BlockPos target) {
+    private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
         double originY = Math.min(level.getMaxY() - 5, target.getY() + 45.0);
 
-        int skullCount = 80;
+        int skullCount = 80 * factor;
         double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
 
         for (int i = 0; i < skullCount; i++) {
             double t = (double) i / (skullCount - 1);
             double yOffset = 0.15 + t * 0.7;
-            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * 18.0;
+            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * (18.0 + factor * 2);
 
             double theta = i * goldenAngle;
 
@@ -118,8 +134,11 @@ public final class StrikeExecutor {
     }
 
     /** Pack of buffed wolves. */
-    private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner) {
-        for (int i = 0; i < 18; i++) {
+    private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner, int factor) {
+        int wolfCount = 18 * factor;
+        int amplifier = Math.min(4, factor); // higher tier = stronger effects
+
+        for (int i = 0; i < wolfCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
 
@@ -129,11 +148,11 @@ public final class StrikeExecutor {
             wolf.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
             wolf.setTame(true, true);
             wolf.setOwner(owner);
-            wolf.setHealth(40.0f);
+            wolf.setHealth(40.0f + factor * 10);
 
-            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 20 * 60 * 5, 1));
-            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 60 * 5, 1));
-            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 60 * 5, 1));
+            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 20 * 60 * 5, amplifier));
+            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 60 * 5, amplifier));
+            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 60 * 5, amplifier));
             wolf.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 60 * 5, 0));
 
             level.addFreshEntity(wolf);
@@ -141,7 +160,7 @@ public final class StrikeExecutor {
     }
 
     /** TNT Minecart Shot – rings of primed TNT minecarts. */
-    private static void fireMinecart(ServerLevel level, BlockPos target) {
+    private static void fireMinecart(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 55);
@@ -153,7 +172,7 @@ public final class StrikeExecutor {
 
         for (int r = 0; r < radii.length; r++) {
             int radius = radii[r];
-            int count = counts[r];
+            int count = counts[r] * factor;
             for (int i = 0; i < count; i++) {
                 double angle = 2 * Math.PI * i / count;
                 double x = centerX + 0.5 + radius * Math.cos(angle);
@@ -165,8 +184,10 @@ public final class StrikeExecutor {
     }
 
     /** Boss Cannon – spawns Withers + Wardens at the target. */
-    private static void fireBoss(ServerLevel level, BlockPos target) {
-        for (int i = 0; i < 2; i++) {
+    private static void fireBoss(ServerLevel level, BlockPos target, int factor) {
+        int bossCount = 2 * factor;
+
+        for (int i = 0; i < bossCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
 
@@ -177,7 +198,7 @@ public final class StrikeExecutor {
             level.addFreshEntity(wither);
         }
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < bossCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
 
@@ -190,8 +211,8 @@ public final class StrikeExecutor {
     }
 
     /** Wither Nuke – big blue skull dome + TNT rings. */
-    private static void fireWitherNuke(ServerLevel level, BlockPos target) {
-        fireWither(level, target);
+    private static void fireWitherNuke(ServerLevel level, BlockPos target, int factor) {
+        fireWither(level, target, factor);
 
         int centerX = target.getX();
         int centerZ = target.getZ();
@@ -202,7 +223,7 @@ public final class StrikeExecutor {
 
         for (int r = 0; r < radii.length; r++) {
             int radius = radii[r];
-            int count = counts[r];
+            int count = counts[r] * factor;
             for (int i = 0; i < count; i++) {
                 double angle = 2 * Math.PI * i / count;
                 double x = centerX + 0.5 + radius * Math.cos(angle);
@@ -217,17 +238,17 @@ public final class StrikeExecutor {
      * Arrow Shot – dense rain of arrows from above the target.
      * High velocity + critical for good damage and totem-piercing feel.
      */
-    private static void fireArrow(ServerLevel level, BlockPos target) {
+    private static void fireArrow(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
         double baseY = Math.min(level.getMaxY() - 5, target.getY() + 40.0);
 
-        int arrowCount = 120;
+        int arrowCount = 120 * factor;
+        double damage = 6.0 * factor;
 
         for (int i = 0; i < arrowCount; i++) {
-            // Spread in a disk above the target
             double angle = RANDOM.nextDouble() * 2 * Math.PI;
-            double radius = Math.sqrt(RANDOM.nextDouble()) * 12.0; // denser in the center
+            double radius = Math.sqrt(RANDOM.nextDouble()) * (12.0 + factor * 2);
 
             double spawnX = centerX + Math.cos(angle) * radius;
             double spawnZ = centerZ + Math.sin(angle) * radius;
@@ -238,11 +259,10 @@ public final class StrikeExecutor {
 
             arrow.setPos(spawnX, spawnY, spawnZ);
             arrow.setOwner(null);
-            arrow.setBaseDamage(6.0);          // solid damage
-            arrow.setCritArrow(true);          // critical particles + extra damage
+            arrow.setBaseDamage(damage);
+            arrow.setCritArrow(true);
             arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 
-            // Mostly straight down with a tiny bit of spread
             double vx = (RANDOM.nextDouble() - 0.5) * 0.15;
             double vz = (RANDOM.nextDouble() - 0.5) * 0.15;
             arrow.setDeltaMovement(vx, -2.8 - RANDOM.nextDouble() * 0.6, vz);
