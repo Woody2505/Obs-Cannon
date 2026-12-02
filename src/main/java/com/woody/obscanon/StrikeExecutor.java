@@ -3,14 +3,15 @@ package com.woody.obscanon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -101,7 +102,7 @@ public final class StrikeExecutor {
             double spawnZ = centerZ + radiusAtY * Math.sin(theta) + (RANDOM.nextDouble() - 0.5) * 1.8;
             double spawnY = originY - yOffset * 12.0 + (RANDOM.nextDouble() - 0.5) * 1.5;
 
-            WitherSkull skull = EntityType.WITHER_SKULL.create(level);
+            WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
             if (skull == null) continue;
 
             skull.setPos(spawnX, spawnY, spawnZ);
@@ -122,7 +123,7 @@ public final class StrikeExecutor {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
 
-            Wolf wolf = EntityType.WOLF.create(level);
+            Wolf wolf = EntityTypes.WOLF.create(level, EntitySpawnReason.TRIGGERED);
             if (wolf == null) continue;
 
             wolf.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
@@ -169,7 +170,7 @@ public final class StrikeExecutor {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
 
-            WitherBoss wither = EntityType.WITHER.create(level);
+            WitherBoss wither = EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
             if (wither == null) continue;
 
             wither.setPos(target.getX() + 0.5 + offsetX, target.getY() + 3, target.getZ() + 0.5 + offsetZ);
@@ -180,7 +181,7 @@ public final class StrikeExecutor {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
 
-            Warden warden = EntityType.WARDEN.create(level);
+            Warden warden = EntityTypes.WARDEN.create(level, EntitySpawnReason.TRIGGERED);
             if (warden == null) continue;
 
             warden.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
@@ -232,7 +233,7 @@ public final class StrikeExecutor {
             double spawnZ = centerZ + Math.sin(angle) * radius;
             double spawnY = baseY + RANDOM.nextDouble() * 8.0;
 
-            Arrow arrow = EntityType.ARROW.create(level);
+            Arrow arrow = EntityTypes.ARROW.create(level, EntitySpawnReason.TRIGGERED);
             if (arrow == null) continue;
 
             arrow.setPos(spawnX, spawnY, spawnZ);
@@ -251,7 +252,7 @@ public final class StrikeExecutor {
     }
 
     private static void spawnTnt(ServerLevel level, double x, double y, double z, int fuseTicks) {
-        PrimedTnt tnt = EntityType.TNT.create(level);
+        PrimedTnt tnt = EntityTypes.TNT.create(level, EntitySpawnReason.TRIGGERED);
         if (tnt == null) return;
 
         tnt.setPos(x, y, z);
@@ -265,7 +266,7 @@ public final class StrikeExecutor {
     }
 
     private static void spawnMinecart(ServerLevel level, double x, double y, double z) {
-        MinecartTNT cart = EntityType.TNT_MINECART.create(level);
+        MinecartTNT cart = EntityTypes.TNT_MINECART.create(level, EntitySpawnReason.TRIGGERED);
         if (cart == null) return;
 
         cart.setPos(x, y, z);
