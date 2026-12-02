@@ -8,6 +8,8 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +36,8 @@ public final class StrikeExecutor {
             case MINECART -> fireMinecart(level, target);
             case BOSS -> fireBoss(level, target);
             case WITHERNUKE -> fireWitherNuke(level, target);
+            case ARROW -> fireArrow(level, target);
+            case STASIS -> {} // handled specially in RodUseHandler
         }
 
         ObsCanonMod.LOGGER.info("{} fired {} at {}", player.getName().getString(), type.getDisplayName(), target);
@@ -141,7 +145,6 @@ public final class StrikeExecutor {
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 55);
 
-        // Center
         spawnMinecart(level, centerX + 0.5, baseY, centerZ + 0.5);
 
         int[] radii = {5, 10, 16, 22};
@@ -162,7 +165,6 @@ public final class StrikeExecutor {
 
     /** Boss Cannon – spawns Withers + Wardens at the target. */
     private static void fireBoss(ServerLevel level, BlockPos target) {
-        // 2 Withers
         for (int i = 0; i < 2; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
@@ -174,7 +176,6 @@ public final class StrikeExecutor {
             level.addFreshEntity(wither);
         }
 
-        // 2 Wardens
         for (int i = 0; i < 2; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
@@ -189,10 +190,8 @@ public final class StrikeExecutor {
 
     /** Wither Nuke – big blue skull dome + TNT rings. */
     private static void fireWitherNuke(ServerLevel level, BlockPos target) {
-        // First the classic wither dome (slightly stronger)
         fireWither(level, target);
 
-        // Then add some TNT rings for extra destruction
         int centerX = target.getX();
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 50);
@@ -210,6 +209,44 @@ public final class StrikeExecutor {
                 double y = baseY + RANDOM.nextInt(6) - 2;
                 spawnTnt(level, x, y, z, 60 + RANDOM.nextInt(40));
             }
+        }
+    }
+
+    /**
+     * Arrow Shot – dense rain of arrows from above the target.
+     * High velocity + critical for good damage and totem-piercing feel.
+     */
+    private static void fireArrow(ServerLevel level, BlockPos target) {
+        double centerX = target.getX() + 0.5;
+        double centerZ = target.getZ() + 0.5;
+        double baseY = Math.min(level.getMaxY() - 5, target.getY() + 40.0);
+
+        int arrowCount = 120;
+
+        for (int i = 0; i < arrowCount; i++) {
+            // Spread in a disk above the target
+            double angle = RANDOM.nextDouble() * 2 * Math.PI;
+            double radius = Math.sqrt(RANDOM.nextDouble()) * 12.0; // denser in the center
+
+            double spawnX = centerX + Math.cos(angle) * radius;
+            double spawnZ = centerZ + Math.sin(angle) * radius;
+            double spawnY = baseY + RANDOM.nextDouble() * 8.0;
+
+            Arrow arrow = EntityType.ARROW.create(level);
+            if (arrow == null) continue;
+
+            arrow.setPos(spawnX, spawnY, spawnZ);
+            arrow.setOwner(null);
+            arrow.setBaseDamage(6.0);          // solid damage
+            arrow.setCritArrow(true);          // critical particles + extra damage
+            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+
+            // Mostly straight down with a tiny bit of spread
+            double vx = (RANDOM.nextDouble() - 0.5) * 0.15;
+            double vz = (RANDOM.nextDouble() - 0.5) * 0.15;
+            arrow.setDeltaMovement(vx, -2.8 - RANDOM.nextDouble() * 0.6, vz);
+
+            level.addFreshEntity(arrow);
         }
     }
 
@@ -232,7 +269,6 @@ public final class StrikeExecutor {
         if (cart == null) return;
 
         cart.setPos(x, y, z);
-        // Give it a little downward velocity so it falls nicely
         cart.setDeltaMovement(
                 (RANDOM.nextDouble() - 0.5) * 0.2,
                 -0.1,
