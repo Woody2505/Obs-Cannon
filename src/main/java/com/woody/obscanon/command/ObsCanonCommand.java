@@ -64,9 +64,14 @@ public class ObsCanonCommand {
         return giveToPlayers(ctx, java.util.List.of(player));
     }
 
-    private static int give(CommandContext<CommandSourceStack> ctx) throws Exception {
-        Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
-        return giveToPlayers(ctx, targets);
+    private static int give(CommandContext<CommandSourceStack> ctx) {
+        try {
+            Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
+            return giveToPlayers(ctx, targets);
+        } catch (Exception e) {
+            ctx.getSource().sendFailure(Component.literal("Error resolving targets: " + e.getMessage()));
+            return 0;
+        }
     }
 
     private static int giveToPlayers(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> targets) {
