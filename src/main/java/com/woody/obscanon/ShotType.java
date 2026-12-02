@@ -14,7 +14,10 @@ public enum ShotType {
     NUKE("nuke", "Nuke Shot", "§cNuke Shot"),
     STAB("stab", "Stab Shot", "§6Stab Shot"),
     WITHER("wither", "Wither Cannon", "§5Wither Cannon"),
-    WOLF("wolf", "Wolf Rod", "§aWolf Rod");
+    WOLF("wolf", "Wolf Rod", "§aWolf Rod"),
+    MINECART("minecart", "TNT Minecart Shot", "§eTNT Minecart Shot"),
+    BOSS("boss", "Boss Cannon", "§4Boss Cannon"),
+    WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke");
 
     private final String id;
     private final String displayName;
@@ -61,8 +64,6 @@ public enum ShotType {
         tag.putString("obs_canon_type", id);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
-        // Make it unbreakable looking / high durability so it doesn't break from normal use
-        // We will consume it ourselves when fired
         return stack;
     }
 
