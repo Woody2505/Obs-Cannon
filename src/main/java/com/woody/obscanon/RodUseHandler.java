@@ -83,10 +83,8 @@ public final class RodUseHandler {
 
     /**
      * Stasis Rod logic:
-     * - If no position is saved yet → save the player's CURRENT position on the rod.
-     * - If a position is already saved → teleport the player there and clear the saved position.
-     *
-     * This way you can set a "home" / escape point and later return to it.
+     * - First use: save the player's current position on the rod.
+     * - Second use: teleport back to the saved point and consume the rod.
      */
     private static InteractionResult handleStasis(ServerPlayer player, ServerLevel level, ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
@@ -113,23 +111,15 @@ public final class RodUseHandler {
             );
             return InteractionResult.SUCCESS;
         } else {
-            // Teleport back
+            // Teleport back and break the rod
             double x = tag.getDouble("stasis_x");
             double y = tag.getDouble("stasis_y");
             double z = tag.getDouble("stasis_z");
 
-            // Clear the saved position so it can be set again
-            tag.remove("stasis_x");
-            tag.remove("stasis_y");
-            tag.remove("stasis_z");
-            tag.remove("stasis_dim");
-            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-
-            // Reset name
-            stack.set(DataComponents.CUSTOM_NAME,
-                    Component.literal(ShotType.STASIS.getColoredName()));
-
             player.teleportTo(x, y, z);
+
+            // Consume the rod after teleporting
+            stack.shrink(1);
 
             player.displayClientMessage(
                     Component.literal("§bTeleported to stasis point!"),
