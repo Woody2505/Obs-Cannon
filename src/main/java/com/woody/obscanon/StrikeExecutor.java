@@ -5,8 +5,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -28,24 +31,22 @@ public final class StrikeExecutor {
             case STAB -> fireStab(level, target);
             case WITHER -> fireWither(level, target);
             case WOLF -> fireWolf(level, target, player);
+            case MINECART -> fireMinecart(level, target);
+            case BOSS -> fireBoss(level, target);
+            case WITHERNUKE -> fireWitherNuke(level, target);
         }
 
         ObsCanonMod.LOGGER.info("{} fired {} at {}", player.getName().getString(), type.getDisplayName(), target);
     }
 
-    /**
-     * Classic-ish nuke: several rings of TNT above the target.
-     * Kept relatively light so it doesn't lag too hard on first test.
-     */
+    /** Classic nuke: several rings of TNT above the target. */
     private static void fireNuke(ServerLevel level, BlockPos target) {
         int centerX = target.getX();
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 60);
 
-        // Center charge
         spawnTnt(level, centerX + 0.5, baseY, centerZ + 0.5, 80);
 
-        // A few rings
         int[] radii = {6, 12, 18, 25};
         int[] counts = {12, 20, 28, 36};
 
@@ -56,16 +57,13 @@ public final class StrikeExecutor {
                 double angle = 2 * Math.PI * i / count;
                 double x = centerX + 0.5 + radius * Math.cos(angle);
                 double z = centerZ + 0.5 + radius * Math.sin(angle);
-                // Slight height variation
                 double y = baseY + RANDOM.nextInt(5) - 2;
                 spawnTnt(level, x, y, z, 70 + RANDOM.nextInt(30));
             }
         }
     }
 
-    /**
-     * Stab shot: vertical column of TNT from high up down toward the target.
-     */
+    /** Stab shot: vertical column of TNT. */
     private static void fireStab(ServerLevel level, BlockPos target) {
         int x = target.getX();
         int z = target.getZ();
@@ -79,64 +77,42 @@ public final class StrikeExecutor {
         }
     }
 
-    /**
-     * Spoke-style Orbital Wither Cannon (Unstable SMP):
-     * Spawns a large dome of blue (dangerous) wither skulls high above the target.
-     * They rain / expand downward, destroy obsidian/water/lava and apply wither.
-     */
+    /** Spoke-style orbital wither cannon (blue skulls dome). */
     private static void fireWither(ServerLevel level, BlockPos target) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
         double originY = Math.min(level.getMaxY() - 5, target.getY() + 45.0);
 
-        // Number of skulls – not too crazy for performance, still looks like a real barrage
         int skullCount = 80;
-
-        // Golden-angle distribution for even dome coverage (Fibonacci sphere style)
-        double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0)); // ~2.399
+        double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
 
         for (int i = 0; i < skullCount; i++) {
-            // y goes from ~0.15 (near top of lower hemisphere) to ~0.85
             double t = (double) i / (skullCount - 1);
-            double yOffset = 0.15 + t * 0.7;           // 0.15 → 0.85
-            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * 18.0; // max radius ~18 blocks
+            double yOffset = 0.15 + t * 0.7;
+            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * 18.0;
 
             double theta = i * goldenAngle;
 
-            double spawnX = centerX + radiusAtY * Math.cos(theta);
-            double spawnZ = centerZ + radiusAtY * Math.sin(theta);
-            double spawnY = originY - yOffset * 12.0; // dome hangs a bit below originY
-
-            // Small random jitter so it doesn't look perfectly regular
-            spawnX += (RANDOM.nextDouble() - 0.5) * 1.8;
-            spawnY += (RANDOM.nextDouble() - 0.5) * 1.5;
-            spawnZ += (RANDOM.nextDouble() - 0.5) * 1.8;
+            double spawnX = centerX + radiusAtY * Math.cos(theta) + (RANDOM.nextDouble() - 0.5) * 1.8;
+            double spawnZ = centerZ + radiusAtY * Math.sin(theta) + (RANDOM.nextDouble() - 0.5) * 1.8;
+            double spawnY = originY - yOffset * 12.0 + (RANDOM.nextDouble() - 0.5) * 1.5;
 
             WitherSkull skull = EntityType.WITHER_SKULL.create(level);
             if (skull == null) continue;
 
             skull.setPos(spawnX, spawnY, spawnZ);
-
-            // Make them blue / dangerous (breaks more blocks, stronger explosion)
             skull.setDangerous(true);
 
-            // Direction: mostly downward + slight outward expansion
             Vec3 toTarget = new Vec3(centerX - spawnX, (target.getY() + 1) - spawnY, centerZ - spawnZ);
-            Vec3 direction = toTarget.normalize().scale(0.9 + RANDOM.nextDouble() * 0.4);
-
-            // Extra downward push
-            direction = direction.add(0, -0.35, 0);
+            Vec3 direction = toTarget.normalize().scale(0.9 + RANDOM.nextDouble() * 0.4).add(0, -0.35, 0);
 
             skull.setDeltaMovement(direction);
             skull.setOwner(null);
-
             level.addFreshEntity(skull);
         }
     }
 
-    /**
-     * Spawns a pack of strong wolves at the target that are angry at nearby hostiles / friendly to the shooter.
-     */
+    /** Pack of buffed wolves. */
     private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner) {
         for (int i = 0; i < 18; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
@@ -150,13 +126,90 @@ public final class StrikeExecutor {
             wolf.setOwner(owner);
             wolf.setHealth(40.0f);
 
-            // Buffs so they are actually useful
-            wolf.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 5, 1)); // Strength II
-            wolf.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 5, 1)); // Speed II
+            wolf.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 60 * 5, 1));
+            wolf.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 60 * 5, 1));
             wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 60 * 5, 1));
             wolf.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 60 * 5, 0));
 
             level.addFreshEntity(wolf);
+        }
+    }
+
+    /** TNT Minecart Shot – rings of primed TNT minecarts. */
+    private static void fireMinecart(ServerLevel level, BlockPos target) {
+        int centerX = target.getX();
+        int centerZ = target.getZ();
+        int baseY = Math.min(level.getMaxY() - 10, target.getY() + 55);
+
+        // Center
+        spawnMinecart(level, centerX + 0.5, baseY, centerZ + 0.5);
+
+        int[] radii = {5, 10, 16, 22};
+        int[] counts = {8, 14, 20, 26};
+
+        for (int r = 0; r < radii.length; r++) {
+            int radius = radii[r];
+            int count = counts[r];
+            for (int i = 0; i < count; i++) {
+                double angle = 2 * Math.PI * i / count;
+                double x = centerX + 0.5 + radius * Math.cos(angle);
+                double z = centerZ + 0.5 + radius * Math.sin(angle);
+                double y = baseY + RANDOM.nextInt(4) - 1;
+                spawnMinecart(level, x, y, z);
+            }
+        }
+    }
+
+    /** Boss Cannon – spawns Withers + Wardens at the target. */
+    private static void fireBoss(ServerLevel level, BlockPos target) {
+        // 2 Withers
+        for (int i = 0; i < 2; i++) {
+            double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
+            double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
+
+            WitherBoss wither = EntityType.WITHER.create(level);
+            if (wither == null) continue;
+
+            wither.setPos(target.getX() + 0.5 + offsetX, target.getY() + 3, target.getZ() + 0.5 + offsetZ);
+            level.addFreshEntity(wither);
+        }
+
+        // 2 Wardens
+        for (int i = 0; i < 2; i++) {
+            double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
+            double offsetZ = (RANDOM.nextDouble() - 0.5) * 8;
+
+            Warden warden = EntityType.WARDEN.create(level);
+            if (warden == null) continue;
+
+            warden.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
+            level.addFreshEntity(warden);
+        }
+    }
+
+    /** Wither Nuke – big blue skull dome + TNT rings. */
+    private static void fireWitherNuke(ServerLevel level, BlockPos target) {
+        // First the classic wither dome (slightly stronger)
+        fireWither(level, target);
+
+        // Then add some TNT rings for extra destruction
+        int centerX = target.getX();
+        int centerZ = target.getZ();
+        int baseY = Math.min(level.getMaxY() - 10, target.getY() + 50);
+
+        int[] radii = {8, 15, 22};
+        int[] counts = {16, 24, 32};
+
+        for (int r = 0; r < radii.length; r++) {
+            int radius = radii[r];
+            int count = counts[r];
+            for (int i = 0; i < count; i++) {
+                double angle = 2 * Math.PI * i / count;
+                double x = centerX + 0.5 + radius * Math.cos(angle);
+                double z = centerZ + 0.5 + radius * Math.sin(angle);
+                double y = baseY + RANDOM.nextInt(6) - 2;
+                spawnTnt(level, x, y, z, 60 + RANDOM.nextInt(40));
+            }
         }
     }
 
@@ -166,12 +219,25 @@ public final class StrikeExecutor {
 
         tnt.setPos(x, y, z);
         tnt.setFuse(fuseTicks);
-        // Little random velocity so they don't all sit perfectly stacked
         tnt.setDeltaMovement(
                 (RANDOM.nextDouble() - 0.5) * 0.15,
                 -0.05,
                 (RANDOM.nextDouble() - 0.5) * 0.15
         );
         level.addFreshEntity(tnt);
+    }
+
+    private static void spawnMinecart(ServerLevel level, double x, double y, double z) {
+        MinecartTNT cart = EntityType.TNT_MINECART.create(level);
+        if (cart == null) return;
+
+        cart.setPos(x, y, z);
+        // Give it a little downward velocity so it falls nicely
+        cart.setDeltaMovement(
+                (RANDOM.nextDouble() - 0.5) * 0.2,
+                -0.1,
+                (RANDOM.nextDouble() - 0.5) * 0.2
+        );
+        level.addFreshEntity(cart);
     }
 }
