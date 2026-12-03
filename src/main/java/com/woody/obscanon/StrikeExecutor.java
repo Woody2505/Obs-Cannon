@@ -106,13 +106,13 @@ public final class StrikeExecutor {
     /**
      * Dense half-dome of wither skulls.
      * Open side on top, closed side at the bottom (bowl shape).
-     * Spawns higher. Center falls first.
+     * Spawns 50 blocks above the target. Center falls first.
      */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        // Spawn a bit higher
-        double baseY = Math.min(level.getMaxY() - 15, target.getY() + 32.0 + factor * 2.0);
+        // Spawn 50 blocks above the aimed block
+        double baseY = Math.min(level.getMaxY() - 15, target.getY() + 50.0);
 
         double radius = 18.0 + factor * 6.5;
         int latSteps = 22 + factor * 5;
