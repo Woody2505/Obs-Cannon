@@ -213,6 +213,7 @@ public final class StrikeExecutor {
         }
     }
 
+    /** Boss Cannon: Withers + Wardens + ~20 Creakings (scales with tier). */
     private static void fireBoss(ServerLevel level, BlockPos target, int factor) {
         int bossCount = ObsCanonConfig.CONFIG.bossBaseCount * factor;
 
@@ -236,6 +237,19 @@ public final class StrikeExecutor {
 
             warden.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
             level.addFreshEntity(warden);
+        }
+
+        // ~20 Creakings at tier 1, more at higher tiers
+        int creakingCount = 20 * factor;
+        for (int i = 0; i < creakingCount; i++) {
+            double offsetX = (RANDOM.nextDouble() - 0.5) * 12;
+            double offsetZ = (RANDOM.nextDouble() - 0.5) * 12;
+
+            var creaking = EntityTypes.CREAKING.create(level, EntitySpawnReason.TRIGGERED);
+            if (creaking == null) continue;
+
+            creaking.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
+            level.addFreshEntity(creaking);
         }
     }
 
@@ -295,12 +309,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /**
-     * Portal Storm:
-     * Portals spawn one after another at random XZ in a ~50 block radius,
-     * always 20-40 blocks above the aim point. Active nether portals;
-     * TNT minecarts fly out with momentum.
-     */
     private static void firePortalStorm(ServerLevel level, BlockPos target, int factor) {
         MinecraftServer server = level.getServer();
         if (server == null) return;
@@ -322,15 +330,13 @@ public final class StrikeExecutor {
             server.schedule(new TickTask(runAt, () -> {
                 if (level.getServer() == null) return;
 
-                // Random XZ in ~50 block radius
                 double angle = RANDOM.nextDouble() * 2 * Math.PI;
-                double radius = 8.0 + RANDOM.nextDouble() * 42.0; // 8..50
+                double radius = 8.0 + RANDOM.nextDouble() * 42.0;
 
                 int px = (int) Math.floor(centerX + Math.cos(angle) * radius);
                 int pz = (int) Math.floor(centerZ + Math.sin(angle) * radius);
 
-                // Always 20-40 blocks above the aim point (never below)
-                int heightOffset = 20 + RANDOM.nextInt(21); // 20..40
+                int heightOffset = 20 + RANDOM.nextInt(21);
                 int py = Math.min(level.getMaxY() - 12, aimY + heightOffset);
 
                 boolean xAxis = (index % 2 == 0);
