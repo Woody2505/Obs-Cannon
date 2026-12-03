@@ -104,31 +104,29 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Dense downward-facing half-dome of wither skulls (like the reference image).
-     * Skulls form a solid-looking hemispherical shell above the target and rain down.
+     * Dense half-dome of wither skulls sitting above the target (reference image style).
+     * Higher tiers = larger + much denser.
      */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        double baseY = Math.min(level.getMaxY() - 10, target.getY() + 36.0);
+        // Dome center a bit above the target so it covers the area from above
+        double centerY = Math.min(level.getMaxY() - 15, target.getY() + 22.0 + factor * 2);
 
-        // Bigger & denser with higher tiers
-        double radius = 18.0 + factor * 6.0;
-        int latSteps = 14 + factor * 3;          // vertical rings
-        int lonBase = 28 + factor * 8;           // horizontal density
-        int maxSkulls = ObsCanonConfig.CONFIG.witherMaxSkullsPerRing * 4;
+        double radius = 14.0 + factor * 5.5;
+        int latSteps = 18 + factor * 4;
+        int lonBase = 36 + factor * 12;
+        int maxSkulls = 800 + factor * 600;
 
         int spawned = 0;
 
         for (int lat = 0; lat <= latSteps; lat++) {
-            // theta from 0 (top) to PI/2 (equator) → upper hemisphere only
-            double theta = (Math.PI / 2.0) * (lat / (double) latSteps);
+            double theta = (Math.PI / 2.0) * (lat / (double) latSteps); // 0 = top, PI/2 = equator
             double ringRadius = radius * Math.sin(theta);
-            double ringY = baseY + radius * Math.cos(theta);
+            double ringY = centerY + radius * Math.cos(theta);
 
-            // denser near the equator
-            int count = Math.max(8, (int) (lonBase * Math.sin(theta) + 4));
-            count = Math.min(count, 80);
+            int count = Math.max(10, (int) (lonBase * (0.4 + Math.sin(theta))));
+            count = Math.min(count, 120);
 
             for (int lon = 0; lon < count; lon++) {
                 if (spawned >= maxSkulls) break;
@@ -137,10 +135,10 @@ public final class StrikeExecutor {
                 double x = centerX + ringRadius * Math.cos(phi);
                 double z = centerZ + ringRadius * Math.sin(phi);
 
-                // slight random jitter so it doesn't look perfectly grid-like
-                x += (RANDOM.nextDouble() - 0.5) * 0.6;
-                z += (RANDOM.nextDouble() - 0.5) * 0.6;
-                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.4;
+                // small jitter for denser, less grid-like look
+                x += (RANDOM.nextDouble() - 0.5) * 0.45;
+                z += (RANDOM.nextDouble() - 0.5) * 0.45;
+                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.3;
 
                 WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
                 if (skull == null) continue;
@@ -149,14 +147,13 @@ public final class StrikeExecutor {
                 skull.setDangerous(true);
                 skull.setOwner(null);
 
-                // mostly downward, slight outward spread so it covers the area
+                // mostly downward so the dome collapses onto the target area
                 double outX = x - centerX;
                 double outZ = z - centerZ;
-                double outLen = Math.sqrt(outX * outX + outZ * outZ);
-                if (outLen < 0.1) outLen = 0.1;
+                double outLen = Math.max(0.1, Math.sqrt(outX * outX + outZ * outZ));
 
-                double outward = 0.12 + RANDOM.nextDouble() * 0.18;
-                double downward = -0.55 - RANDOM.nextDouble() * 0.35;
+                double outward = 0.04 + RANDOM.nextDouble() * 0.08;
+                double downward = -0.45 - RANDOM.nextDouble() * 0.25;
 
                 skull.setDeltaMovement(new Vec3(
                         (outX / outLen) * outward,
@@ -348,23 +345,29 @@ public final class StrikeExecutor {
                 boolean xAxis = (index % 2 == 0);
                 placeFloatingPortal(level, px, py, pz, xAxis);
 
+                // Portal center (inside the opening)
                 double portalMidX = px + (xAxis ? 1.5 : 0.5);
                 double portalMidZ = pz + (xAxis ? 0.5 : 1.5);
                 double portalMidY = py + 2.0;
 
+                // Direction straight out of the portal plane (away from the frame)
+                // Alternate sides so they don't all go the same way
+                double side = (index % 2 == 0) ? 1.0 : -1.0;
+                double dirX = xAxis ? 0.0 : side;
+                double dirZ = xAxis ? side : 0.0;
+
                 for (int c = 0; c < cartsPerPortal; c++) {
-                    double toCenterX = centerX - portalMidX;
-                    double toCenterZ = centerZ - portalMidZ;
-                    double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
-                    if (len < 0.001) len = 0.001;
+                    // spawn slightly in front of the portal opening so they don't hit the frame
+                    double spawnX = portalMidX + dirX * 1.2;
+                    double spawnZ = portalMidZ + dirZ * 1.2;
+                    double spawnY = portalMidY + (RANDOM.nextDouble() - 0.5) * 0.6;
 
-                    // slower minecarts
-                    double speed = 0.22 + RANDOM.nextDouble() * 0.18;
-                    double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.12;
-                    double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.12;
-                    double vy = -0.08 - RANDOM.nextDouble() * 0.15;
+                    double speed = 0.28 + RANDOM.nextDouble() * 0.14;
+                    double vx = dirX * speed + (RANDOM.nextDouble() - 0.5) * 0.06;
+                    double vz = dirZ * speed + (RANDOM.nextDouble() - 0.5) * 0.06;
+                    double vy = -0.05 - RANDOM.nextDouble() * 0.08;
 
-                    spawnMinecartWithVelocity(level, portalMidX, portalMidY, portalMidZ, vx, vy, vz);
+                    spawnMinecartWithVelocity(level, spawnX, spawnY, spawnZ, vx, vy, vz);
                 }
             }));
         }
