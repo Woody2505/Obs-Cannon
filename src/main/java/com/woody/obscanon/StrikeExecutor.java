@@ -103,63 +103,69 @@ public final class StrikeExecutor {
         }
     }
 
+    /**
+     * Dense downward-facing half-dome of wither skulls (like the reference image).
+     * Skulls form a solid-looking hemispherical shell above the target and rain down.
+     */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        double baseY = Math.min(level.getMaxY() - 8, target.getY() + 48.0);
+        double baseY = Math.min(level.getMaxY() - 10, target.getY() + 36.0);
 
-        int layers = ObsCanonConfig.CONFIG.witherBaseLayers + factor;
-        int maxPerRing = ObsCanonConfig.CONFIG.witherMaxSkullsPerRing;
+        // Bigger & denser with higher tiers
+        double radius = 18.0 + factor * 6.0;
+        int latSteps = 14 + factor * 3;          // vertical rings
+        int lonBase = 28 + factor * 8;           // horizontal density
+        int maxSkulls = ObsCanonConfig.CONFIG.witherMaxSkullsPerRing * 4;
 
-        for (int layer = 0; layer < layers; layer++) {
-            double layerT = (double) layer / Math.max(1, layers - 1);
+        int spawned = 0;
 
-            double layerRadius = 8.0 + layerT * (22.0 + factor * 4.0);
-            double layerY = baseY - layerT * (18.0 + factor * 2.0);
+        for (int lat = 0; lat <= latSteps; lat++) {
+            // theta from 0 (top) to PI/2 (equator) → upper hemisphere only
+            double theta = (Math.PI / 2.0) * (lat / (double) latSteps);
+            double ringRadius = radius * Math.sin(theta);
+            double ringY = baseY + radius * Math.cos(theta);
 
-            int ringCount = (int) (layerRadius * 2.8 * factor) + 24;
-            ringCount = Math.min(ringCount, maxPerRing);
+            // denser near the equator
+            int count = Math.max(8, (int) (lonBase * Math.sin(theta) + 4));
+            count = Math.min(count, 80);
 
-            int thickness = 2 + (factor > 1 ? 1 : 0);
+            for (int lon = 0; lon < count; lon++) {
+                if (spawned >= maxSkulls) break;
 
-            for (int t = 0; t < thickness; t++) {
-                double r = layerRadius - t * 1.4;
-                if (r < 3.0) continue;
+                double phi = 2 * Math.PI * lon / count;
+                double x = centerX + ringRadius * Math.cos(phi);
+                double z = centerZ + ringRadius * Math.sin(phi);
 
-                int count = (int) (ringCount * (r / layerRadius));
-                count = Math.max(12, count);
+                // slight random jitter so it doesn't look perfectly grid-like
+                x += (RANDOM.nextDouble() - 0.5) * 0.6;
+                z += (RANDOM.nextDouble() - 0.5) * 0.6;
+                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.4;
 
-                for (int i = 0; i < count; i++) {
-                    double angle = 2 * Math.PI * i / count;
+                WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
+                if (skull == null) continue;
 
-                    double curve = (r / layerRadius) * (r / layerRadius);
-                    double spawnY = layerY - curve * 3.5 + (RANDOM.nextDouble() - 0.5) * 0.4;
-                    double spawnX = centerX + r * Math.cos(angle) + (RANDOM.nextDouble() - 0.5) * 0.35;
-                    double spawnZ = centerZ + r * Math.sin(angle) + (RANDOM.nextDouble() - 0.5) * 0.35;
+                skull.setPos(x, y, z);
+                skull.setDangerous(true);
+                skull.setOwner(null);
 
-                    WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
-                    if (skull == null) continue;
+                // mostly downward, slight outward spread so it covers the area
+                double outX = x - centerX;
+                double outZ = z - centerZ;
+                double outLen = Math.sqrt(outX * outX + outZ * outZ);
+                if (outLen < 0.1) outLen = 0.1;
 
-                    skull.setPos(spawnX, spawnY, spawnZ);
-                    skull.setDangerous(true);
-                    skull.setOwner(null);
+                double outward = 0.12 + RANDOM.nextDouble() * 0.18;
+                double downward = -0.55 - RANDOM.nextDouble() * 0.35;
 
-                    double outX = spawnX - centerX;
-                    double outZ = spawnZ - centerZ;
-                    double outLen = Math.sqrt(outX * outX + outZ * outZ);
-                    if (outLen < 0.001) outLen = 0.001;
+                skull.setDeltaMovement(new Vec3(
+                        (outX / outLen) * outward,
+                        downward,
+                        (outZ / outLen) * outward
+                ));
 
-                    double outward = 0.25 + RANDOM.nextDouble() * 0.25;
-                    double downward = -0.85 - RANDOM.nextDouble() * 0.45;
-
-                    skull.setDeltaMovement(new Vec3(
-                            (outX / outLen) * outward,
-                            downward,
-                            (outZ / outLen) * outward
-                    ));
-
-                    level.addFreshEntity(skull);
-                }
+                level.addFreshEntity(skull);
+                spawned++;
             }
         }
     }
@@ -319,7 +325,7 @@ public final class StrikeExecutor {
 
         int portalCount = 8 + factor * 3;
         int cartsPerPortal = 3 + factor;
-        int delayBetweenTicks = 8;
+        int delayBetweenTicks = 20; // 1 second per portal
 
         int startTick = server.getTickCount();
 
@@ -352,10 +358,11 @@ public final class StrikeExecutor {
                     double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
                     if (len < 0.001) len = 0.001;
 
-                    double speed = 0.6 + RANDOM.nextDouble() * 0.5;
-                    double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.3;
-                    double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.3;
-                    double vy = -0.2 - RANDOM.nextDouble() * 0.4;
+                    // slower minecarts
+                    double speed = 0.22 + RANDOM.nextDouble() * 0.18;
+                    double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.12;
+                    double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.12;
+                    double vy = -0.08 - RANDOM.nextDouble() * 0.15;
 
                     spawnMinecartWithVelocity(level, portalMidX, portalMidY, portalMidZ, vx, vy, vz);
                 }
