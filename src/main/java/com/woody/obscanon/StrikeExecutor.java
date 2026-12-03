@@ -2,6 +2,8 @@ package com.woody.obscanon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -294,47 +296,63 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Portal Storm: floating nether portals around the target.
-     * Active portal frames in the air; TNT minecarts shoot out with momentum.
+     * Portal Storm:
+     * Portals spawn one after another in a ~50 block radius around the aim point.
+     * Each portal is an active nether portal; TNT minecarts fly out with momentum.
      */
     private static void firePortalStorm(ServerLevel level, BlockPos target, int factor) {
+        MinecraftServer server = level.getServer();
+        if (server == null) return;
+
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        int baseY = Math.min(level.getMaxY() - 12, target.getY() + 18);
+        int groundY = target.getY();
 
-        int portalCount = 6 + factor * 2; // more portals at higher tiers
-        int cartsPerPortal = 3 + factor;  // more minecarts per portal
+        int portalCount = 8 + factor * 3;      // gradual wave
+        int cartsPerPortal = 3 + factor;
+        int delayBetweenTicks = 8;             // ~0.4s between portals
+
+        int startTick = server.getTickCount();
 
         for (int p = 0; p < portalCount; p++) {
-            double angle = 2 * Math.PI * p / portalCount;
-            double radius = 10.0 + (p % 3) * 3.0;
+            final int index = p;
+            int runAt = startTick + (p * delayBetweenTicks);
 
-            int px = (int) Math.floor(centerX + Math.cos(angle) * radius);
-            int pz = (int) Math.floor(centerZ + Math.sin(angle) * radius);
-            int py = baseY + RANDOM.nextInt(6);
+            server.schedule(new TickTask(runAt, () -> {
+                // Level may have unloaded; skip safely
+                if (level.getServer() == null) return;
 
-            // Alternate portal orientation
-            boolean xAxis = (p % 2 == 0);
-            placeFloatingPortal(level, px, py, pz, xAxis);
+                // Random position in ~50 block radius (min 8 so not on top of center)
+                double angle = RANDOM.nextDouble() * 2 * Math.PI;
+                double radius = 8.0 + RANDOM.nextDouble() * 42.0; // 8..50
 
-            // TNT minecarts flying out of the portal toward the center + downward
-            double portalMidX = px + (xAxis ? 1.5 : 0.5);
-            double portalMidZ = pz + (xAxis ? 0.5 : 1.5);
-            double portalMidY = py + 2.0;
+                int px = (int) Math.floor(centerX + Math.cos(angle) * radius);
+                int pz = (int) Math.floor(centerZ + Math.sin(angle) * radius);
+                // Float in the air above the aim height
+                int py = Math.min(level.getMaxY() - 12, groundY + 12 + RANDOM.nextInt(16));
 
-            for (int c = 0; c < cartsPerPortal; c++) {
-                double toCenterX = centerX - portalMidX;
-                double toCenterZ = centerZ - portalMidZ;
-                double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
-                if (len < 0.001) len = 0.001;
+                boolean xAxis = (index % 2 == 0);
+                placeFloatingPortal(level, px, py, pz, xAxis);
 
-                double speed = 0.55 + RANDOM.nextDouble() * 0.45;
-                double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.25;
-                double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.25;
-                double vy = -0.15 - RANDOM.nextDouble() * 0.35;
+                double portalMidX = px + (xAxis ? 1.5 : 0.5);
+                double portalMidZ = pz + (xAxis ? 0.5 : 1.5);
+                double portalMidY = py + 2.0;
 
-                spawnMinecartWithVelocity(level, portalMidX, portalMidY, portalMidZ, vx, vy, vz);
-            }
+                for (int c = 0; c < cartsPerPortal; c++) {
+                    // Momentum: outward from portal + toward storm center + downward
+                    double toCenterX = centerX - portalMidX;
+                    double toCenterZ = centerZ - portalMidZ;
+                    double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
+                    if (len < 0.001) len = 0.001;
+
+                    double speed = 0.6 + RANDOM.nextDouble() * 0.5;
+                    double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.3;
+                    double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.3;
+                    double vy = -0.2 - RANDOM.nextDouble() * 0.4;
+
+                    spawnMinecartWithVelocity(level, portalMidX, portalMidY, portalMidZ, vx, vy, vz);
+                }
+            }));
         }
     }
 
@@ -342,7 +360,6 @@ public final class StrikeExecutor {
     private static void placeFloatingPortal(ServerLevel level, int x, int y, int z, boolean xAxis) {
         Direction.Axis axis = xAxis ? Direction.Axis.X : Direction.Axis.Z;
 
-        // 4 wide x 5 tall frame
         for (int dy = 0; dy < 5; dy++) {
             for (int d = 0; d < 4; d++) {
                 boolean edge = dy == 0 || dy == 4 || d == 0 || d == 3;
