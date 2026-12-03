@@ -12,7 +12,7 @@
     "id": "minecraft:fishing_rod",
     "components": {
       "minecraft:custom_name": {
-        "text": "Nuke Shot",
+        "text": "Orbital Strike",
         "color": "red",
         "italic": false
       },

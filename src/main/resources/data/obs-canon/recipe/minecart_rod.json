@@ -10,7 +10,7 @@
     "id": "minecraft:fishing_rod",
     "components": {
       "minecraft:custom_name": {
-        "text": "TNT Minecart Shot",
+        "text": "TNT Minecart Regen",
         "color": "yellow",
         "italic": false
       },
