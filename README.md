@@ -114,7 +114,7 @@ src/main/java/com/woody/obscanon/
 ├── StrikeExecutor.java       ← Actual strike effects (scaled by tier)
 ├── RodUseHandler.java        ← Right-click + Stasis logic
 └── command/
-    └── ObsCanonCommand.java   ← / /obs command
+    └── ObsCanonCommand.java   ← /obs command
 ```
 
 ---
