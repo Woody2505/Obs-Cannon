@@ -17,24 +17,17 @@ public class ObsCanonMod implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("Loading Obs Canon...");
 
-		// Load or create config/obs-canon.json
 		ObsCanonConfig.load();
-
-		// Creative tab with all rods
 		ObsCanonCreativeTab.register();
 
-		// Register the /obs command
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			ObsCanonCommand.register(dispatcher);
 		});
 
-		// Register the fishing rod use handler
 		RodUseHandler.register();
-
-		// Unstable-style: Wither death sound on player kill
 		PlayerKillSoundHandler.register();
 
-		LOGGER.info("Obs Canon loaded! Use /obs give <nuke|stab|wither|wolf|minecart|boss|withernuke|arrow|stasis>");
+		LOGGER.info("Obs Canon loaded! Use /obs give <nuke|stab|wither|wolf|minecart|boss|withernuke|arrow|portal|stasis>");
 	}
 
 	public static Identifier id(String path) {
