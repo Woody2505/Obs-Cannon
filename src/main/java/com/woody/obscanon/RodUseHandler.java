@@ -24,8 +24,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class RodUseHandler {
 
-    private static final double MAX_RANGE = 200.0;
-
     private RodUseHandler() {}
 
     public static void register() {
@@ -56,11 +54,12 @@ public final class RodUseHandler {
         }
 
         // ===== Normal strike rods =====
-        BlockHitResult hit = raycast(serverPlayer, MAX_RANGE);
+        double maxRange = ObsCanonConfig.CONFIG.maxRange;
+        BlockHitResult hit = raycast(serverPlayer, maxRange);
 
         if (hit.getType() != HitResult.Type.BLOCK) {
             serverPlayer.sendSystemMessage(
-                    Component.literal("§cNo valid target in range (max " + (int) MAX_RANGE + " blocks)."),
+                    Component.literal("§cNo valid target in range (max " + (int) maxRange + " blocks)."),
                     true
             );
             return InteractionResult.FAIL;
@@ -69,8 +68,10 @@ public final class RodUseHandler {
         BlockPos target = hit.getBlockPos();
         int tier = ShotType.getTierFromStack(stack);
 
-        // Consume the rod (one-time use)
-        stack.shrink(1);
+        // Consume the rod if config says so
+        if (ObsCanonConfig.CONFIG.rodsBreak) {
+            stack.shrink(1);
+        }
 
         String tierSuffix = tier > 1 ? " (Tier " + tier + ")" : "";
         serverPlayer.sendSystemMessage(
@@ -95,7 +96,6 @@ public final class RodUseHandler {
         boolean hasPos = tag.contains("stasis_x");
 
         if (!hasPos) {
-            // Save current player position
             tag.putDouble("stasis_x", player.getX());
             tag.putDouble("stasis_y", player.getY());
             tag.putDouble("stasis_z", player.getZ());
@@ -103,7 +103,6 @@ public final class RodUseHandler {
 
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
-            // Update the name so you can see it's set
             stack.set(DataComponents.CUSTOM_NAME,
                     Component.literal("§3Stasis Rod §7(Set)"));
 
@@ -113,14 +112,13 @@ public final class RodUseHandler {
             );
             return InteractionResult.SUCCESS;
         } else {
-            // Teleport back and break the rod
             double x = tag.getDoubleOr("stasis_x", 0.0);
             double y = tag.getDoubleOr("stasis_y", 0.0);
             double z = tag.getDoubleOr("stasis_z", 0.0);
 
             player.teleportTo(x, y, z);
 
-            // Consume the rod after teleporting
+            // Stasis always breaks after teleport (one-time escape)
             stack.shrink(1);
 
             player.sendSystemMessage(
