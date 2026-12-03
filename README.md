@@ -76,13 +76,13 @@ Higher tiers (II / III) are only available via `/obs give`.
 |------|------|--------|
 | `orbital_strike` | **Orbital Strike** | Clean concentric TNT rings above the target |
 | `stab` | **Stab Shot** | Vertical TNT column |
-| `wither_cannon` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
+| `wither_cannon` | **Wither Cannon** | Dense half-dome of wither skulls above the target. Center collapses downward first, then spreads outward |
 | `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
 | `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
 | `boss_cannon` | **Boss Cannon** | Withers + Wardens + ~20 Creakings (scales with tier) |
-| `wither_nuke` | **Wither Nuke** | Wither shells + TNT rings |
+| `wither_nuke` | **Wither Nuke** | Wither dome + TNT rings |
 | `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
-| `portal_storm` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
+| `portal_storm` | **Portal Storm** | Floating nether portals spawn over ~1 second each in a ~50 block radius; TNT minecarts exit straight out of the portals |
 | `stasis_rod` | **Stasis Rod** | Save position → teleport back (then breaks) |
 
 ### Extra (Unstable-style)
@@ -102,10 +102,17 @@ Higher tiers (II / III) are only available via `/obs give`.
 
 ### Portal Storm details
 
-- Portals appear **one after another** (~0.4s apart)
+- Portals appear **one after another** (~1 second apart)
 - Random positions in a **~50 block radius** around the aim point
 - Always **20–40 blocks above** the aim height
-- Real nether portal frames; TNT minecarts leave with momentum toward the center
+- Real nether portal frames; TNT minecarts spawn just in front of the opening and fly straight outward
+
+### Wither Cannon details
+
+- Forms a dense hemispherical dome of wither skulls above the target
+- Center of the dome falls downward first
+- Outer parts follow with more outward motion, creating a collapsing-from-middle effect
+- Density and size scale with tier
 
 ---
 
@@ -119,7 +126,7 @@ File: `config/obs-canon.json` (created on first launch)
 | `rodsBreak` | true | Consume normal rods on use |
 | `tier2Multiplier` / `tier3Multiplier` | 3 / 9 | Tier strength |
 | `nukeRingCount` | 6 | Orbital Strike rings |
-| `witherBaseLayers` | 5 | Wither shell layers |
+| `witherBaseLayers` | 5 | Wither shell layers (legacy / fallback) |
 | `witherMaxSkullsPerRing` | 220 | Lag cap |
 | `arrowBaseCount` / `bossBaseCount` / `wolfBaseCount` | 120 / 2 / 18 | Base counts |
 
