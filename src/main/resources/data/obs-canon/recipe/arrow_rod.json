@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Arrow Shot",
+        "color": "aqua",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "arrow",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:soul_sand"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Wither Nuke",
+        "color": "light_purple",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "withernuke",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

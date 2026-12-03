@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:ender_pearl",
+    "minecraft:ender_pearl",
+    "minecraft:chorus_fruit"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Stasis Rod",
+        "color": "dark_aqua",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "stasis"
+      }
+    }
+  }
+}

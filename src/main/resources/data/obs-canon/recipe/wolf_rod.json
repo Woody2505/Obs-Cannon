@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:bone",
+    "minecraft:bone",
+    "minecraft:bone",
+    "minecraft:bone"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Wolf Rod",
+        "color": "green",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "wolf",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

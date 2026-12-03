@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:tnt_minecart",
+    "minecraft:tnt"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "TNT Minecart Shot",
+        "color": "yellow",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "minecart",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

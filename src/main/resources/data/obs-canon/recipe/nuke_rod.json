@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:fire_charge"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Nuke Shot",
+        "color": "red",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "nuke",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

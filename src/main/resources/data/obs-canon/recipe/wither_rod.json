@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:soul_sand",
+    "minecraft:soul_sand"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Wither Cannon",
+        "color": "dark_purple",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "wither",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}

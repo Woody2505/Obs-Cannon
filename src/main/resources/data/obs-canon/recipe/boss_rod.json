@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:nether_star",
+    "minecraft:wither_skeleton_skull"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Boss Cannon",
+        "color": "dark_red",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "boss",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}
