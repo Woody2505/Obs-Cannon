@@ -15,7 +15,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "minecartregen",
+        "obs_canon_type": "minecart_regen",
         "obs_canon_tier": 1
       }
     }

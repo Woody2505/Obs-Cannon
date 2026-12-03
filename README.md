@@ -19,26 +19,26 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 
 ### Command IDs
 
-| Command ID | In-game name |
-|------------|--------------|
-| `orbital` | Orbital Strike |
+| Command ID | Name on the rod |
+|------------|-----------------|
+| `orbital_strike` | Orbital Strike |
 | `stab` | Stab Shot |
-| `withercannon` | Wither Cannon |
-| `wolfrod` | Wolf Rod |
-| `minecartregen` | TNT Minecart Regen |
-| `bosscannon` | Boss Cannon |
-| `withernuke` | Wither Nuke |
-| `arrowcannon` | Arrow Cannon |
-| `portalstorm` | Portal Storm |
-| `stasisrod` | Stasis Rod |
+| `wither_cannon` | Wither Cannon |
+| `wolf_rod` | Wolf Rod |
+| `minecart_regen` | TNT Minecart Regen |
+| `boss_cannon` | Boss Cannon |
+| `wither_nuke` | Wither Nuke |
+| `arrow_cannon` | Arrow Cannon |
+| `portal_storm` | Portal Storm |
+| `stasis_rod` | Stasis Rod |
 
-Old short IDs (`nuke`, `wither`, `wolf`, …) still work as aliases.
+Older IDs (`nuke`, `wither`, `withercannon`, …) still work as aliases.
 
 Examples:
 ```
-/obs give orbital
-/obs give withercannon 2
-/obs give portalstorm
+/obs give orbital_strike
+/obs give wither_cannon 2
+/obs give portal_storm
 ```
 
 ### Creative Tab
@@ -74,16 +74,16 @@ Higher tiers (II / III) are only available via `/obs give`.
 
 | Type | Name | Effect |
 |------|------|--------|
-| `orbital` | **Orbital Strike** | Clean concentric TNT rings above the target |
+| `orbital_strike` | **Orbital Strike** | Clean concentric TNT rings above the target |
 | `stab` | **Stab Shot** | Vertical TNT column |
-| `withercannon` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
-| `wolfrod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
-| `minecartregen` | **TNT Minecart Regen** | Rings of TNT minecarts |
-| `bosscannon` | **Boss Cannon** | Withers + Wardens at the target |
-| `withernuke` | **Wither Nuke** | Wither shells + TNT rings |
-| `arrowcannon` | **Arrow Cannon** | Dense critical arrow rain |
-| `portalstorm` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
-| `stasisrod` | **Stasis Rod** | Save position → teleport back (then breaks) |
+| `wither_cannon` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
+| `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
+| `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
+| `boss_cannon` | **Boss Cannon** | Withers + Wardens at the target |
+| `wither_nuke` | **Wither Nuke** | Wither shells + TNT rings |
+| `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
+| `portal_storm` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
+| `stasis_rod` | **Stasis Rod** | Save position → teleport back (then breaks) |
 
 ### Extra (Unstable-style)
 

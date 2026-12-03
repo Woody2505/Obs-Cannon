@@ -17,7 +17,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "withernuke",
+        "obs_canon_type": "wither_nuke",
         "obs_canon_tier": 1
       }
     }

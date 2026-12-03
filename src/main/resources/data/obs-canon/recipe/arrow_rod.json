@@ -21,7 +21,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "arrowcannon",
+        "obs_canon_type": "arrow_cannon",
         "obs_canon_tier": 1
       }
     }

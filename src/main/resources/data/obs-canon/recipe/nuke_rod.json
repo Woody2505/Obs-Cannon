@@ -17,7 +17,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "orbital",
+        "obs_canon_type": "orbital_strike",
         "obs_canon_tier": 1
       }
     }
