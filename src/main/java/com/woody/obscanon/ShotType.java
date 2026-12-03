@@ -9,18 +9,19 @@ import net.minecraft.nbt.CompoundTag;
 
 /**
  * All available orbital strike types.
+ * Command IDs match the in-game names (old short IDs still work as aliases).
  */
 public enum ShotType {
-    NUKE("nuke", "Orbital Strike", "§cOrbital Strike"),
+    NUKE("orbital", "Orbital Strike", "§cOrbital Strike"),
     STAB("stab", "Stab Shot", "§6Stab Shot"),
-    WITHER("wither", "Wither Cannon", "§5Wither Cannon"),
-    WOLF("wolf", "Wolf Rod", "§aWolf Rod"),
-    MINECART("minecart", "TNT Minecart Regen", "§eTNT Minecart Regen"),
-    BOSS("boss", "Boss Cannon", "§4Boss Cannon"),
+    WITHER("withercannon", "Wither Cannon", "§5Wither Cannon"),
+    WOLF("wolfrod", "Wolf Rod", "§aWolf Rod"),
+    MINECART("minecartregen", "TNT Minecart Regen", "§eTNT Minecart Regen"),
+    BOSS("bosscannon", "Boss Cannon", "§4Boss Cannon"),
     WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke"),
-    ARROW("arrow", "Arrow Cannon", "§bArrow Cannon"),
-    PORTAL("portal", "Portal Storm", "§5Portal Storm"),
-    STASIS("stasis", "Stasis Rod", "§3Stasis Rod");
+    ARROW("arrowcannon", "Arrow Cannon", "§bArrow Cannon"),
+    PORTAL("portalstorm", "Portal Storm", "§5Portal Storm"),
+    STASIS("stasisrod", "Stasis Rod", "§3Stasis Rod");
 
     private final String id;
     private final String displayName;
@@ -44,13 +45,33 @@ public enum ShotType {
         return coloredName;
     }
 
+    /**
+     * Resolves a type from command / NBT id.
+     * Accepts new names and old short aliases (nuke, wither, arrow, ...).
+     */
     public static ShotType fromId(String id) {
+        if (id == null || id.isEmpty()) return null;
+        String key = id.toLowerCase();
+
+        // New primary IDs
         for (ShotType type : values()) {
-            if (type.id.equalsIgnoreCase(id)) {
+            if (type.id.equalsIgnoreCase(key)) {
                 return type;
             }
         }
-        return null;
+
+        // Old short aliases (still work)
+        return switch (key) {
+            case "nuke" -> NUKE;
+            case "wither" -> WITHER;
+            case "wolf" -> WOLF;
+            case "minecart" -> MINECART;
+            case "boss" -> BOSS;
+            case "arrow" -> ARROW;
+            case "portal" -> PORTAL;
+            case "stasis" -> STASIS;
+            default -> null;
+        };
     }
 
     public ItemStack createRod(int tier) {
