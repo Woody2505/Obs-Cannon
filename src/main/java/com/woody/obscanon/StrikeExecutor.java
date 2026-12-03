@@ -1,6 +1,7 @@
 package com.woody.obscanon;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -16,6 +17,8 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -44,6 +47,7 @@ public final class StrikeExecutor {
             case BOSS -> fireBoss(level, target, factor);
             case WITHERNUKE -> fireWitherNuke(level, target, factor);
             case ARROW -> fireArrow(level, target, factor);
+            case PORTAL -> firePortalStorm(level, target, factor);
             case STASIS -> {} // handled specially in RodUseHandler
         }
 
@@ -158,14 +162,9 @@ public final class StrikeExecutor {
         }
     }
 
-    /**
-     * Unstable-style wolf pack:
-     * Strength I, Regeneration I, Speed II, wolf armor.
-     * Count still scales with tier.
-     */
     private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner, int factor) {
         int wolfCount = ObsCanonConfig.CONFIG.wolfBaseCount * factor;
-        int duration = 20 * 60 * 10; // 10 minutes
+        int duration = 20 * 60 * 10;
 
         for (int i = 0; i < wolfCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
@@ -179,12 +178,10 @@ public final class StrikeExecutor {
             wolf.setOwner(owner);
             wolf.setHealth(wolf.getMaxHealth());
 
-            // Unstable-style pots: Strength I, Regen I, Speed II
-            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, 0));      // Strength I
-            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 0)); // Regen I
-            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 1));         // Speed II
+            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, 0));
+            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 0));
+            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 1));
 
-            // Dog armor
             wolf.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.WOLF_ARMOR));
 
             level.addFreshEntity(wolf);
@@ -296,6 +293,75 @@ public final class StrikeExecutor {
         }
     }
 
+    /**
+     * Portal Storm: floating nether portals around the target.
+     * Active portal frames in the air; TNT minecarts shoot out with momentum.
+     */
+    private static void firePortalStorm(ServerLevel level, BlockPos target, int factor) {
+        double centerX = target.getX() + 0.5;
+        double centerZ = target.getZ() + 0.5;
+        int baseY = Math.min(level.getMaxY() - 12, target.getY() + 18);
+
+        int portalCount = 6 + factor * 2; // more portals at higher tiers
+        int cartsPerPortal = 3 + factor;  // more minecarts per portal
+
+        for (int p = 0; p < portalCount; p++) {
+            double angle = 2 * Math.PI * p / portalCount;
+            double radius = 10.0 + (p % 3) * 3.0;
+
+            int px = (int) Math.floor(centerX + Math.cos(angle) * radius);
+            int pz = (int) Math.floor(centerZ + Math.sin(angle) * radius);
+            int py = baseY + RANDOM.nextInt(6);
+
+            // Alternate portal orientation
+            boolean xAxis = (p % 2 == 0);
+            placeFloatingPortal(level, px, py, pz, xAxis);
+
+            // TNT minecarts flying out of the portal toward the center + downward
+            double portalMidX = px + (xAxis ? 1.5 : 0.5);
+            double portalMidZ = pz + (xAxis ? 0.5 : 1.5);
+            double portalMidY = py + 2.0;
+
+            for (int c = 0; c < cartsPerPortal; c++) {
+                double toCenterX = centerX - portalMidX;
+                double toCenterZ = centerZ - portalMidZ;
+                double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
+                if (len < 0.001) len = 0.001;
+
+                double speed = 0.55 + RANDOM.nextDouble() * 0.45;
+                double vx = (toCenterX / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.25;
+                double vz = (toCenterZ / len) * speed + (RANDOM.nextDouble() - 0.5) * 0.25;
+                double vy = -0.15 - RANDOM.nextDouble() * 0.35;
+
+                spawnMinecartWithVelocity(level, portalMidX, portalMidY, portalMidZ, vx, vy, vz);
+            }
+        }
+    }
+
+    /** Places a small floating nether portal (obsidian frame + portal blocks). */
+    private static void placeFloatingPortal(ServerLevel level, int x, int y, int z, boolean xAxis) {
+        Direction.Axis axis = xAxis ? Direction.Axis.X : Direction.Axis.Z;
+
+        // 4 wide x 5 tall frame
+        for (int dy = 0; dy < 5; dy++) {
+            for (int d = 0; d < 4; d++) {
+                boolean edge = dy == 0 || dy == 4 || d == 0 || d == 3;
+                int bx = xAxis ? x + d : x;
+                int bz = xAxis ? z : z + d;
+                BlockPos pos = new BlockPos(bx, y + dy, bz);
+
+                if (edge) {
+                    level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), 3);
+                } else {
+                    level.setBlock(pos,
+                            Blocks.NETHER_PORTAL.defaultBlockState()
+                                    .setValue(NetherPortalBlock.AXIS, axis),
+                            3);
+                }
+            }
+        }
+    }
+
     private static void spawnTnt(ServerLevel level, double x, double y, double z, int fuseTicks) {
         PrimedTnt tnt = EntityTypes.TNT.create(level, EntitySpawnReason.TRIGGERED);
         if (tnt == null) return;
@@ -311,15 +377,19 @@ public final class StrikeExecutor {
     }
 
     private static void spawnMinecart(ServerLevel level, double x, double y, double z) {
+        spawnMinecartWithVelocity(level, x, y, z,
+                (RANDOM.nextDouble() - 0.5) * 0.2,
+                -0.1,
+                (RANDOM.nextDouble() - 0.5) * 0.2);
+    }
+
+    private static void spawnMinecartWithVelocity(ServerLevel level, double x, double y, double z,
+                                                 double vx, double vy, double vz) {
         MinecartTNT cart = EntityTypes.TNT_MINECART.create(level, EntitySpawnReason.TRIGGERED);
         if (cart == null) return;
 
         cart.setPos(x, y, z);
-        cart.setDeltaMovement(
-                (RANDOM.nextDouble() - 0.5) * 0.2,
-                -0.1,
-                (RANDOM.nextDouble() - 0.5) * 0.2
-        );
+        cart.setDeltaMovement(vx, vy, vz);
         level.addFreshEntity(cart);
     }
 }
