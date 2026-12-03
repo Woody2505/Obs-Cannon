@@ -9,19 +9,19 @@ import net.minecraft.nbt.CompoundTag;
 
 /**
  * All available orbital strike types.
- * Command IDs match the in-game names (old short IDs still work as aliases).
+ * Command IDs use underscores; rod names use spaces.
  */
 public enum ShotType {
-    NUKE("orbital", "Orbital Strike", "§cOrbital Strike"),
+    NUKE("orbital_strike", "Orbital Strike", "§cOrbital Strike"),
     STAB("stab", "Stab Shot", "§6Stab Shot"),
-    WITHER("withercannon", "Wither Cannon", "§5Wither Cannon"),
-    WOLF("wolfrod", "Wolf Rod", "§aWolf Rod"),
-    MINECART("minecartregen", "TNT Minecart Regen", "§eTNT Minecart Regen"),
-    BOSS("bosscannon", "Boss Cannon", "§4Boss Cannon"),
-    WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke"),
-    ARROW("arrowcannon", "Arrow Cannon", "§bArrow Cannon"),
-    PORTAL("portalstorm", "Portal Storm", "§5Portal Storm"),
-    STASIS("stasisrod", "Stasis Rod", "§3Stasis Rod");
+    WITHER("wither_cannon", "Wither Cannon", "§5Wither Cannon"),
+    WOLF("wolf_rod", "Wolf Rod", "§aWolf Rod"),
+    MINECART("minecart_regen", "TNT Minecart Regen", "§eTNT Minecart Regen"),
+    BOSS("boss_cannon", "Boss Cannon", "§4Boss Cannon"),
+    WITHERNUKE("wither_nuke", "Wither Nuke", "§dWither Nuke"),
+    ARROW("arrow_cannon", "Arrow Cannon", "§bArrow Cannon"),
+    PORTAL("portal_storm", "Portal Storm", "§5Portal Storm"),
+    STASIS("stasis_rod", "Stasis Rod", "§3Stasis Rod");
 
     private final String id;
     private final String displayName;
@@ -47,29 +47,29 @@ public enum ShotType {
 
     /**
      * Resolves a type from command / NBT id.
-     * Accepts new names and old short aliases (nuke, wither, arrow, ...).
+     * Accepts underscore IDs and older aliases.
      */
     public static ShotType fromId(String id) {
         if (id == null || id.isEmpty()) return null;
         String key = id.toLowerCase();
 
-        // New primary IDs
         for (ShotType type : values()) {
             if (type.id.equalsIgnoreCase(key)) {
                 return type;
             }
         }
 
-        // Old short aliases (still work)
+        // Aliases (old short + previous no-underscore IDs)
         return switch (key) {
-            case "nuke" -> NUKE;
-            case "wither" -> WITHER;
-            case "wolf" -> WOLF;
-            case "minecart" -> MINECART;
-            case "boss" -> BOSS;
-            case "arrow" -> ARROW;
-            case "portal" -> PORTAL;
-            case "stasis" -> STASIS;
+            case "nuke", "orbital", "orbitalstrike" -> NUKE;
+            case "wither", "withercannon" -> WITHER;
+            case "wolf", "wolfrod" -> WOLF;
+            case "minecart", "minecartregen" -> MINECART;
+            case "boss", "bosscannon" -> BOSS;
+            case "withernuke" -> WITHERNUKE;
+            case "arrow", "arrowcannon" -> ARROW;
+            case "portal", "portalstorm" -> PORTAL;
+            case "stasis", "stasisrod" -> STASIS;
             default -> null;
         };
     }
