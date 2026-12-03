@@ -17,6 +17,30 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 | `/obs give <player> <type> [1\|2\|3]` | Gives the selected rod to another player |
 | `/obs list` | Lists all available shot types + tier info |
 
+### Command IDs
+
+| Command ID | In-game name |
+|------------|--------------|
+| `orbital` | Orbital Strike |
+| `stab` | Stab Shot |
+| `withercannon` | Wither Cannon |
+| `wolfrod` | Wolf Rod |
+| `minecartregen` | TNT Minecart Regen |
+| `bosscannon` | Boss Cannon |
+| `withernuke` | Wither Nuke |
+| `arrowcannon` | Arrow Cannon |
+| `portalstorm` | Portal Storm |
+| `stasisrod` | Stasis Rod |
+
+Old short IDs (`nuke`, `wither`, `wolf`, …) still work as aliases.
+
+Examples:
+```
+/obs give orbital
+/obs give withercannon 2
+/obs give portalstorm
+```
+
 ### Creative Tab
 
 All rods (Tier 1–3) appear in the **Obs Canon** creative tab.
@@ -50,16 +74,16 @@ Higher tiers (II / III) are only available via `/obs give`.
 
 | Type | Name | Effect |
 |------|------|--------|
-| `nuke` | **Orbital Strike** | Clean concentric TNT rings above the target |
+| `orbital` | **Orbital Strike** | Clean concentric TNT rings above the target |
 | `stab` | **Stab Shot** | Vertical TNT column |
-| `wither` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
-| `wolf` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
-| `minecart` | **TNT Minecart Regen** | Rings of TNT minecarts |
-| `boss` | **Boss Cannon** | Withers + Wardens at the target |
+| `withercannon` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
+| `wolfrod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
+| `minecartregen` | **TNT Minecart Regen** | Rings of TNT minecarts |
+| `bosscannon` | **Boss Cannon** | Withers + Wardens at the target |
 | `withernuke` | **Wither Nuke** | Wither shells + TNT rings |
-| `arrow` | **Arrow Cannon** | Dense critical arrow rain |
-| `portal` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
-| `stasis` | **Stasis Rod** | Save position → teleport back (then breaks) |
+| `arrowcannon` | **Arrow Cannon** | Dense critical arrow rain |
+| `portalstorm` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
+| `stasisrod` | **Stasis Rod** | Save position → teleport back (then breaks) |
 
 ### Extra (Unstable-style)
 

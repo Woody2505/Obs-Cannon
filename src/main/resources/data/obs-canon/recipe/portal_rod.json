@@ -17,7 +17,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "portal",
+        "obs_canon_type": "portalstorm",
         "obs_canon_tier": 1
       }
     }

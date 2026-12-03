@@ -16,7 +16,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "stasis"
+        "obs_canon_type": "stasisrod"
       }
     }
   }

@@ -16,7 +16,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "wither",
+        "obs_canon_type": "withercannon",
         "obs_canon_tier": 1
       }
     }

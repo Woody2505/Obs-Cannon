@@ -15,7 +15,7 @@
         "italic": false
       },
       "minecraft:custom_data": {
-        "obs_canon_type": "boss",
+        "obs_canon_type": "bosscannon",
         "obs_canon_tier": 1
       }
     }
