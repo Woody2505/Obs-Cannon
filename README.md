@@ -31,13 +31,13 @@ Higher tiers spawn more entities, use larger radii, deal more damage, and apply 
 
 | Type         | Name               | Effect                                                                 |
 |--------------|--------------------|------------------------------------------------------------------------|
-| `nuke`       | Nuke Shot          | Multiple rings of TNT above the target                                 |
+| `nuke`       | Nuke Shot          | Clean concentric TNT rings above the target                            |
 | `stab`       | Stab Shot          | Vertical column of TNT from high above down to the target              |
-| `wither`     | Wither Cannon      | Spoke-style: dome of blue (dangerous) wither skulls raining from above |
+| `wither`     | Wither Cannon      | Dense dome of blue wither skulls expanding outward + falling down      |
 | `wolf`       | Wolf Rod           | Spawns a pack of heavily buffed wolves at the target                   |
 | `minecart`   | TNT Minecart Shot  | Rings of primed TNT Minecarts                                          |
 | `boss`       | Boss Cannon        | Spawns Withers + Wardens at the target                                 |
-| `withernuke` | Wither Nuke        | Blue wither skull dome + TNT rings combined                            |
+| `withernuke` | Wither Nuke        | Outward wither dome + TNT rings combined                               |
 | `arrow`      | Arrow Shot         | Dense rain of critical arrows from above                               |
 | `stasis`     | Stasis Rod         | Save your current position, later teleport back (then breaks)          |
 
@@ -73,6 +73,10 @@ Useful as a one-time escape tool. Stasis has no tiers.
   - Tier 3 = 9× strength
 - Rods show tier in their name (e.g. "Nuke Shot II")
 - Command supports optional tier argument
+
+### Visual reworks
+- **Nuke:** proper concentric rings (less random scatter)
+- **Wither:** dense dome; skulls expand outward and fall down (not all homing to the aim point)
 
 ---
 
@@ -110,7 +114,7 @@ src/main/java/com/woody/obscanon/
 ├── StrikeExecutor.java       ← Actual strike effects (scaled by tier)
 ├── RodUseHandler.java        ← Right-click + Stasis logic
 └── command/
-    └── ObsCanonCommand.java   ← /obs command
+    └── ObsCanonCommand.java   ← / /obs command
 ```
 
 ---
