@@ -104,29 +104,28 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Dense half-dome of wither skulls sitting above the target (reference image style).
-     * Higher tiers = larger + much denser.
+     * Dense half-dome of wither skulls.
+     * Center falls first (strong downward), outer parts follow with more outward motion.
      */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        // Dome center a bit above the target so it covers the area from above
-        double centerY = Math.min(level.getMaxY() - 15, target.getY() + 22.0 + factor * 2);
+        double centerY = Math.min(level.getMaxY() - 15, target.getY() + 24.0 + factor * 2);
 
-        double radius = 14.0 + factor * 5.5;
-        int latSteps = 18 + factor * 4;
-        int lonBase = 36 + factor * 12;
-        int maxSkulls = 800 + factor * 600;
+        double radius = 16.0 + factor * 6.0;
+        int latSteps = 20 + factor * 5;
+        int lonBase = 40 + factor * 14;
+        int maxSkulls = 1000 + factor * 800;
 
         int spawned = 0;
 
         for (int lat = 0; lat <= latSteps; lat++) {
-            double theta = (Math.PI / 2.0) * (lat / (double) latSteps); // 0 = top, PI/2 = equator
+            double theta = (Math.PI / 2.0) * (lat / (double) latSteps); // 0 = top/center, PI/2 = outer equator
             double ringRadius = radius * Math.sin(theta);
             double ringY = centerY + radius * Math.cos(theta);
 
-            int count = Math.max(10, (int) (lonBase * (0.4 + Math.sin(theta))));
-            count = Math.min(count, 120);
+            int count = Math.max(12, (int) (lonBase * (0.35 + Math.sin(theta))));
+            count = Math.min(count, 140);
 
             for (int lon = 0; lon < count; lon++) {
                 if (spawned >= maxSkulls) break;
@@ -135,10 +134,9 @@ public final class StrikeExecutor {
                 double x = centerX + ringRadius * Math.cos(phi);
                 double z = centerZ + ringRadius * Math.sin(phi);
 
-                // small jitter for denser, less grid-like look
-                x += (RANDOM.nextDouble() - 0.5) * 0.45;
-                z += (RANDOM.nextDouble() - 0.5) * 0.45;
-                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.3;
+                x += (RANDOM.nextDouble() - 0.5) * 0.4;
+                z += (RANDOM.nextDouble() - 0.5) * 0.4;
+                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.25;
 
                 WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
                 if (skull == null) continue;
@@ -147,13 +145,16 @@ public final class StrikeExecutor {
                 skull.setDangerous(true);
                 skull.setOwner(null);
 
-                // mostly downward so the dome collapses onto the target area
+                // How far from the vertical center (0 = middle/top, 1 = outer edge)
+                double distFactor = Math.sin(theta);
+
+                // Center falls hard downward first, outer parts get more outward + less downward
+                double downward = -0.85 - RANDOM.nextDouble() * 0.35 + distFactor * 0.45;
+                double outward = 0.02 + distFactor * 0.22 + RANDOM.nextDouble() * 0.06;
+
                 double outX = x - centerX;
                 double outZ = z - centerZ;
                 double outLen = Math.max(0.1, Math.sqrt(outX * outX + outZ * outZ));
-
-                double outward = 0.04 + RANDOM.nextDouble() * 0.08;
-                double downward = -0.45 - RANDOM.nextDouble() * 0.25;
 
                 skull.setDeltaMovement(new Vec3(
                         (outX / outLen) * outward,
