@@ -31,6 +31,9 @@ public class ObsCanonMod implements ModInitializer {
 		// Register the fishing rod use handler
 		RodUseHandler.register();
 
+		// Unstable-style: Wither death sound on player kill
+		PlayerKillSoundHandler.register();
+
 		LOGGER.info("Obs Canon loaded! Use /obs give <nuke|stab|wither|wolf|minecart|boss|withernuke|arrow|stasis>");
 	}
 
