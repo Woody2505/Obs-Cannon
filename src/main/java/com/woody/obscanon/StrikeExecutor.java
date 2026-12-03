@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -13,6 +14,8 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -155,9 +158,14 @@ public final class StrikeExecutor {
         }
     }
 
+    /**
+     * Unstable-style wolf pack:
+     * Strength I, Regeneration I, Speed II, wolf armor.
+     * Count still scales with tier.
+     */
     private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner, int factor) {
         int wolfCount = ObsCanonConfig.CONFIG.wolfBaseCount * factor;
-        int amplifier = Math.min(4, factor);
+        int duration = 20 * 60 * 10; // 10 minutes
 
         for (int i = 0; i < wolfCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
@@ -169,12 +177,15 @@ public final class StrikeExecutor {
             wolf.setPos(target.getX() + 0.5 + offsetX, target.getY() + 1, target.getZ() + 0.5 + offsetZ);
             wolf.setTame(true, true);
             wolf.setOwner(owner);
-            wolf.setHealth(40.0f + factor * 10);
+            wolf.setHealth(wolf.getMaxHealth());
 
-            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 20 * 60 * 5, amplifier));
-            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, 20 * 60 * 5, amplifier));
-            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 60 * 5, amplifier));
-            wolf.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 60 * 5, 0));
+            // Unstable-style pots: Strength I, Regen I, Speed II
+            wolf.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, 0));      // Strength I
+            wolf.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, 0)); // Regen I
+            wolf.addEffect(new MobEffectInstance(MobEffects.SPEED, duration, 1));         // Speed II
+
+            // Dog armor
+            wolf.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.WOLF_ARMOR));
 
             level.addFreshEntity(wolf);
         }
