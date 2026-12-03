@@ -21,7 +21,7 @@ import java.util.Random;
 
 /**
  * Responsible for actually spawning the different orbital strike effects.
- * Tier 1 = 1x, Tier 2 = 3x, Tier 3 = 9x strength (more entities / stronger effects).
+ * Strength scales by tier using values from ObsCanonConfig.
  */
 public final class StrikeExecutor {
 
@@ -30,11 +30,7 @@ public final class StrikeExecutor {
     private StrikeExecutor() {}
 
     public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type, int tier) {
-        int factor = switch (Math.max(1, Math.min(3, tier))) {
-            case 2 -> 3;
-            case 3 -> 9;
-            default -> 1;
-        };
+        int factor = ObsCanonConfig.CONFIG.factorForTier(tier);
 
         switch (type) {
             case NUKE -> fireNuke(level, target, factor);
@@ -52,14 +48,10 @@ public final class StrikeExecutor {
                 player.getName().getString(), type.getDisplayName(), tier, factor, target);
     }
 
-    // Backward compatible overload (tier 1)
     public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type) {
         fire(player, level, target, type, 1);
     }
 
-    /**
-     * Classic orbital nuke: clean concentric rings of TNT above the target.
-     */
     private static void fireNuke(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
@@ -69,8 +61,9 @@ public final class StrikeExecutor {
 
         int[] radii = {5, 10, 15, 20, 26, 32};
         int[] baseCounts = {16, 24, 32, 40, 48, 56};
+        int ringCount = Math.min(radii.length, ObsCanonConfig.CONFIG.nukeRingCount);
 
-        for (int r = 0; r < radii.length; r++) {
+        for (int r = 0; r < ringCount; r++) {
             int radius = radii[r];
             int count = baseCounts[r] * factor;
             double ringY = baseY - (r * 1.5);
@@ -85,7 +78,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Stab shot: vertical column of TNT. */
     private static void fireStab(ServerLevel level, BlockPos target, int factor) {
         int x = target.getX();
         int z = target.getZ();
@@ -102,30 +94,23 @@ public final class StrikeExecutor {
         }
     }
 
-    /**
-     * Dense multi-layer bowl / shell Wither Cannon (reference screenshot style).
-     * Several stacked curved shells of blue wither skulls, high density, more skulls.
-     */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
         double baseY = Math.min(level.getMaxY() - 8, target.getY() + 48.0);
 
-        // Number of distinct bowl layers (stacked shells)
-        int layers = 5 + factor; // denser / more layers at higher tiers
+        int layers = ObsCanonConfig.CONFIG.witherBaseLayers + factor;
+        int maxPerRing = ObsCanonConfig.CONFIG.witherMaxSkullsPerRing;
 
         for (int layer = 0; layer < layers; layer++) {
-            // Outer layers higher and wider, inner layers lower and tighter
-            double layerT = (double) layer / Math.max(1, layers - 1); // 0 = top outer, 1 = lower inner-ish
+            double layerT = (double) layer / Math.max(1, layers - 1);
 
             double layerRadius = 8.0 + layerT * (22.0 + factor * 4.0);
             double layerY = baseY - layerT * (18.0 + factor * 2.0);
 
-            // Dense ring count: scales with circumference and tier
             int ringCount = (int) (layerRadius * 2.8 * factor) + 24;
-            ringCount = Math.min(ringCount, 220); // hard cap against lag
+            ringCount = Math.min(ringCount, maxPerRing);
 
-            // Multiple sub-rings per layer for thickness (bowl thickness)
             int thickness = 2 + (factor > 1 ? 1 : 0);
 
             for (int t = 0; t < thickness; t++) {
@@ -138,7 +123,6 @@ public final class StrikeExecutor {
                 for (int i = 0; i < count; i++) {
                     double angle = 2 * Math.PI * i / count;
 
-                    // Slight bowl curve: outer points a bit lower than center of this layer
                     double curve = (r / layerRadius) * (r / layerRadius);
                     double spawnY = layerY - curve * 3.5 + (RANDOM.nextDouble() - 0.5) * 0.4;
                     double spawnX = centerX + r * Math.cos(angle) + (RANDOM.nextDouble() - 0.5) * 0.35;
@@ -151,7 +135,6 @@ public final class StrikeExecutor {
                     skull.setDangerous(true);
                     skull.setOwner(null);
 
-                    // Mostly downward + slight outward expansion (keeps the shell look while falling)
                     double outX = spawnX - centerX;
                     double outZ = spawnZ - centerZ;
                     double outLen = Math.sqrt(outX * outX + outZ * outZ);
@@ -172,9 +155,8 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Pack of buffed wolves. */
     private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner, int factor) {
-        int wolfCount = 18 * factor;
+        int wolfCount = ObsCanonConfig.CONFIG.wolfBaseCount * factor;
         int amplifier = Math.min(4, factor);
 
         for (int i = 0; i < wolfCount; i++) {
@@ -198,7 +180,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** TNT Minecart Shot – rings of primed TNT minecarts. */
     private static void fireMinecart(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
@@ -222,14 +203,12 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Boss Cannon – spawns Withers + Wardens at the target. */
     private static void fireBoss(ServerLevel level, BlockPos target, int factor) {
-        int bossCount = 2 * factor;
+        int bossCount = ObsCanonConfig.CONFIG.bossBaseCount * factor;
 
         for (int i = 0; i < bossCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
-            double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
-
+            double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;\n
             WitherBoss wither = EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
             if (wither == null) continue;
 
@@ -249,7 +228,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Wither Nuke – dense shells + TNT rings. */
     private static void fireWitherNuke(ServerLevel level, BlockPos target, int factor) {
         fireWither(level, target, factor);
 
@@ -273,13 +251,12 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Arrow Shot – dense rain of arrows from above the target. */
     private static void fireArrow(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
         double baseY = Math.min(level.getMaxY() - 5, target.getY() + 40.0);
 
-        int arrowCount = 120 * factor;
+        int arrowCount = ObsCanonConfig.CONFIG.arrowBaseCount * factor;
         double damage = 6.0 * factor;
 
         for (int i = 0; i < arrowCount; i++) {
