@@ -104,15 +104,15 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Dense half-dome of wither skulls covering the target from above.
-     * Dome is oriented correctly (curved shell above, open toward ground).
-     * Center falls first, outer parts follow with more outward motion.
+     * Dense half-dome of wither skulls.
+     * Open side on top, closed side at the bottom (bowl shape).
+     * Spawns higher. Center falls first.
      */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        // Dome base sits a bit above the target so it covers the area from above
-        double baseY = Math.min(level.getMaxY() - 12, target.getY() + 18.0 + factor * 1.5);
+        // Spawn a bit higher
+        double baseY = Math.min(level.getMaxY() - 15, target.getY() + 32.0 + factor * 2.0);
 
         double radius = 18.0 + factor * 6.5;
         int latSteps = 22 + factor * 5;
@@ -122,10 +122,10 @@ public final class StrikeExecutor {
         int spawned = 0;
 
         for (int lat = 0; lat <= latSteps; lat++) {
-            // theta from 0 (outer equator) to PI/2 (top/center) so the shell sits correctly
+            // theta from 0 (equator / open top) to PI/2 (bottom center / closed)
             double theta = (Math.PI / 2.0) * (lat / (double) latSteps);
-            double ringRadius = radius * Math.cos(theta);          // larger at equator
-            double ringY = baseY + radius * Math.sin(theta);       // higher toward the top
+            double ringRadius = radius * Math.cos(theta);          // larger at the open top
+            double ringY = baseY - radius * Math.sin(theta);       // lower toward the closed bottom
 
             int count = Math.max(14, (int) (lonBase * (0.4 + Math.cos(theta))));
             count = Math.min(count, 160);
@@ -148,12 +148,12 @@ public final class StrikeExecutor {
                 skull.setDangerous(true);
                 skull.setOwner(null);
 
-                // 0 = outer edge, 1 = center/top
+                // 0 = outer/open top, 1 = closed bottom center
                 double centerFactor = Math.sin(theta);
 
-                // Center falls harder and earlier, outer parts get more outward + less downward
-                double downward = -0.55 - centerFactor * 0.55 - RANDOM.nextDouble() * 0.2;
-                double outward = 0.18 - centerFactor * 0.14 + RANDOM.nextDouble() * 0.05;
+                // Bottom/center falls harder, outer parts more outward
+                double downward = -0.45 - centerFactor * 0.5 - RANDOM.nextDouble() * 0.18;
+                double outward = 0.16 - centerFactor * 0.12 + RANDOM.nextDouble() * 0.05;
 
                 double outX = x - centerX;
                 double outZ = z - centerZ;
