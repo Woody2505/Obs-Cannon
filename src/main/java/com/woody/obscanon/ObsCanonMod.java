@@ -20,6 +20,9 @@ public class ObsCanonMod implements ModInitializer {
 		// Load or create config/obs-canon.json
 		ObsCanonConfig.load();
 
+		// Creative tab with all rods
+		ObsCanonCreativeTab.register();
+
 		// Register the /obs command
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			ObsCanonCommand.register(dispatcher);
