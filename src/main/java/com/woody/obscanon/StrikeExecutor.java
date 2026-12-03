@@ -208,7 +208,8 @@ public final class StrikeExecutor {
 
         for (int i = 0; i < bossCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 6;
-            double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;\n
+            double offsetZ = (RANDOM.nextDouble() - 0.5) * 6;
+
             WitherBoss wither = EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
             if (wither == null) continue;
 
