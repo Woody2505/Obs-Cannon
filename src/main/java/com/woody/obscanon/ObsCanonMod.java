@@ -17,6 +17,9 @@ public class ObsCanonMod implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("Loading Obs Canon...");
 
+		// Load or create config/obs-canon.json
+		ObsCanonConfig.load();
+
 		// Register the /obs command
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			ObsCanonCommand.register(dispatcher);
