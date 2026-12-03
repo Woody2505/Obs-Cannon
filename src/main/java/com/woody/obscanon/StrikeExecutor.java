@@ -297,8 +297,9 @@ public final class StrikeExecutor {
 
     /**
      * Portal Storm:
-     * Portals spawn one after another in a ~50 block radius around the aim point.
-     * Each portal is an active nether portal; TNT minecarts fly out with momentum.
+     * Portals spawn one after another at random XZ in a ~50 block radius,
+     * always 20-40 blocks above the aim point. Active nether portals;
+     * TNT minecarts fly out with momentum.
      */
     private static void firePortalStorm(ServerLevel level, BlockPos target, int factor) {
         MinecraftServer server = level.getServer();
@@ -306,11 +307,11 @@ public final class StrikeExecutor {
 
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        int groundY = target.getY();
+        int aimY = target.getY();
 
-        int portalCount = 8 + factor * 3;      // gradual wave
+        int portalCount = 8 + factor * 3;
         int cartsPerPortal = 3 + factor;
-        int delayBetweenTicks = 8;             // ~0.4s between portals
+        int delayBetweenTicks = 8;
 
         int startTick = server.getTickCount();
 
@@ -319,17 +320,18 @@ public final class StrikeExecutor {
             int runAt = startTick + (p * delayBetweenTicks);
 
             server.schedule(new TickTask(runAt, () -> {
-                // Level may have unloaded; skip safely
                 if (level.getServer() == null) return;
 
-                // Random position in ~50 block radius (min 8 so not on top of center)
+                // Random XZ in ~50 block radius
                 double angle = RANDOM.nextDouble() * 2 * Math.PI;
                 double radius = 8.0 + RANDOM.nextDouble() * 42.0; // 8..50
 
                 int px = (int) Math.floor(centerX + Math.cos(angle) * radius);
                 int pz = (int) Math.floor(centerZ + Math.sin(angle) * radius);
-                // Float in the air above the aim height
-                int py = Math.min(level.getMaxY() - 12, groundY + 12 + RANDOM.nextInt(16));
+
+                // Always 20-40 blocks above the aim point (never below)
+                int heightOffset = 20 + RANDOM.nextInt(21); // 20..40
+                int py = Math.min(level.getMaxY() - 12, aimY + heightOffset);
 
                 boolean xAxis = (index % 2 == 0);
                 placeFloatingPortal(level, px, py, pz, xAxis);
@@ -339,7 +341,6 @@ public final class StrikeExecutor {
                 double portalMidY = py + 2.0;
 
                 for (int c = 0; c < cartsPerPortal; c++) {
-                    // Momentum: outward from portal + toward storm center + downward
                     double toCenterX = centerX - portalMidX;
                     double toCenterZ = centerZ - portalMidZ;
                     double len = Math.sqrt(toCenterX * toCenterX + toCenterZ * toCenterZ);
@@ -356,7 +357,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Places a small floating nether portal (obsidian frame + portal blocks). */
     private static void placeFloatingPortal(ServerLevel level, int x, int y, int z, boolean xAxis) {
         Direction.Axis axis = xAxis ? Direction.Axis.X : Direction.Axis.Z;
 
