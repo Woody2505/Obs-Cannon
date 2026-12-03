@@ -1,6 +1,6 @@
 package com.woody.obscanon;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,7 @@ public final class ObsCanonCreativeTab {
     private ObsCanonCreativeTab() {}
 
     public static void register() {
-        CreativeModeTab tab = FabricItemGroup.builder()
+        CreativeModeTab tab = FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.obs-canon"))
                 .icon(() -> ShotType.NUKE.createRod(1))
                 .displayItems((params, output) -> {
