@@ -57,26 +57,35 @@ public final class StrikeExecutor {
         fire(player, level, target, type, 1);
     }
 
-    /** Classic nuke: several rings of TNT above the target. */
+    /**
+     * Classic orbital nuke: clean concentric rings of TNT above the target.
+     * Even spacing, almost no random scatter so the rings stay readable.
+     */
     private static void fireNuke(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
-        int baseY = Math.min(level.getMaxY() - 10, target.getY() + 60);
+        int baseY = Math.min(level.getMaxY() - 10, target.getY() + 55);
 
-        spawnTnt(level, centerX + 0.5, baseY, centerZ + 0.5, 80);
+        // Center charge
+        spawnTnt(level, centerX + 0.5, baseY, centerZ + 0.5, 90);
 
-        int[] radii = {6, 12, 18, 25};
-        int[] counts = {12, 20, 28, 36};
+        // Clean rings: radius, base TNT count per ring (scaled by tier)
+        int[] radii = {5, 10, 15, 20, 26, 32};
+        int[] baseCounts = {16, 24, 32, 40, 48, 56};
 
         for (int r = 0; r < radii.length; r++) {
             int radius = radii[r];
-            int count = counts[r] * factor;
+            int count = baseCounts[r] * factor;
+            // Slight vertical layering so rings don't look flat
+            double ringY = baseY - (r * 1.5);
+
             for (int i = 0; i < count; i++) {
                 double angle = 2 * Math.PI * i / count;
                 double x = centerX + 0.5 + radius * Math.cos(angle);
                 double z = centerZ + 0.5 + radius * Math.sin(angle);
-                double y = baseY + RANDOM.nextInt(5) - 2;
-                spawnTnt(level, x, y, z, 70 + RANDOM.nextInt(30));
+                // Tiny jitter only so rings stay clear
+                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.8;
+                spawnTnt(level, x, y, z, 75 + RANDOM.nextInt(25));
             }
         }
     }
@@ -88,7 +97,7 @@ public final class StrikeExecutor {
         int topY = Math.min(level.getMaxY() - 5, target.getY() + 80);
         int bottomY = Math.max(level.getMinY() + 5, target.getY() - 5);
 
-        int step = Math.max(1, 3 - factor / 3); // denser for higher tiers
+        int step = Math.max(1, 3 - factor / 3);
         for (int y = topY; y >= bottomY; y -= step) {
             for (int extra = 0; extra < factor; extra++) {
                 double offsetX = (RANDOM.nextDouble() - 0.5) * 1.5;
@@ -98,37 +107,69 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Spoke-style orbital wither cannon (blue skulls dome). */
+    /**
+     * Spoke-style orbital wither cannon:
+     * Dense dome of blue wither skulls high above the target.
+     * Skulls expand outward in a half-sphere and fall downward —
+     * they do NOT all home to the aim point.
+     */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        double originY = Math.min(level.getMaxY() - 5, target.getY() + 45.0);
+        // Dome origin above the target
+        double originY = Math.min(level.getMaxY() - 5, target.getY() + 42.0);
 
-        int skullCount = 80 * factor;
+        // Dense base count so tier 1 already has few gaps
+        int skullCount = 160 * factor;
+        double maxRadius = 16.0 + factor * 3.0;
+
+        // Fibonacci / golden-angle distribution on lower hemisphere
         double goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
 
         for (int i = 0; i < skullCount; i++) {
-            double t = (double) i / (skullCount - 1);
-            double yOffset = 0.15 + t * 0.7;
-            double radiusAtY = Math.sqrt(1.0 - yOffset * yOffset) * (18.0 + factor * 2);
+            // t from 0 (near equator / outer) to 1 (near bottom of dome)
+            double t = (double) i / Math.max(1, skullCount - 1);
+
+            // Lower hemisphere: yOffset 0 (equator) -> ~0.95 (bottom)
+            double yNorm = t * 0.95;
+            double radiusAtY = Math.sqrt(Math.max(0.0, 1.0 - yNorm * yNorm)) * maxRadius;
 
             double theta = i * goldenAngle;
 
-            double spawnX = centerX + radiusAtY * Math.cos(theta) + (RANDOM.nextDouble() - 0.5) * 1.8;
-            double spawnZ = centerZ + radiusAtY * Math.sin(theta) + (RANDOM.nextDouble() - 0.5) * 1.8;
-            double spawnY = originY - yOffset * 12.0 + (RANDOM.nextDouble() - 0.5) * 1.5;
+            double spawnX = centerX + radiusAtY * Math.cos(theta);
+            double spawnZ = centerZ + radiusAtY * Math.sin(theta);
+            // Dome hangs below originY
+            double spawnY = originY - yNorm * 14.0;
+
+            // Very small jitter so it doesn't look perfectly rigid
+            spawnX += (RANDOM.nextDouble() - 0.5) * 0.6;
+            spawnY += (RANDOM.nextDouble() - 0.5) * 0.5;
+            spawnZ += (RANDOM.nextDouble() - 0.5) * 0.6;
 
             WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
             if (skull == null) continue;
 
             skull.setPos(spawnX, spawnY, spawnZ);
             skull.setDangerous(true);
+            skull.setOwner(null);
 
-            Vec3 toTarget = new Vec3(centerX - spawnX, (target.getY() + 1) - spawnY, centerZ - spawnZ);
-            Vec3 direction = toTarget.normalize().scale(0.9 + RANDOM.nextDouble() * 0.4).add(0, -0.35, 0);
+            // Direction: outward from dome center + strong downward — NOT toward aim point
+            double outX = spawnX - centerX;
+            double outZ = spawnZ - centerZ;
+            double outLen = Math.sqrt(outX * outX + outZ * outZ);
+            if (outLen < 0.001) outLen = 0.001;
+
+            // Radial outward strength + downward
+            double outward = 0.55 + RANDOM.nextDouble() * 0.35;
+            double downward = -0.9 - RANDOM.nextDouble() * 0.5;
+
+            Vec3 direction = new Vec3(
+                    (outX / outLen) * outward,
+                    downward,
+                    (outZ / outLen) * outward
+            );
 
             skull.setDeltaMovement(direction);
-            skull.setOwner(null);
             level.addFreshEntity(skull);
         }
     }
@@ -136,7 +177,7 @@ public final class StrikeExecutor {
     /** Pack of buffed wolves. */
     private static void fireWolf(ServerLevel level, BlockPos target, ServerPlayer owner, int factor) {
         int wolfCount = 18 * factor;
-        int amplifier = Math.min(4, factor); // higher tier = stronger effects
+        int amplifier = Math.min(4, factor);
 
         for (int i = 0; i < wolfCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 8;
@@ -210,7 +251,7 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Wither Nuke – big blue skull dome + TNT rings. */
+    /** Wither Nuke – dense outward dome + TNT rings. */
     private static void fireWitherNuke(ServerLevel level, BlockPos target, int factor) {
         fireWither(level, target, factor);
 
@@ -236,7 +277,6 @@ public final class StrikeExecutor {
 
     /**
      * Arrow Shot – dense rain of arrows from above the target.
-     * High velocity + critical for good damage and totem-piercing feel.
      */
     private static void fireArrow(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
@@ -278,9 +318,9 @@ public final class StrikeExecutor {
         tnt.setPos(x, y, z);
         tnt.setFuse(fuseTicks);
         tnt.setDeltaMovement(
-                (RANDOM.nextDouble() - 0.5) * 0.15,
+                (RANDOM.nextDouble() - 0.5) * 0.08,
                 -0.05,
-                (RANDOM.nextDouble() - 0.5) * 0.15
+                (RANDOM.nextDouble() - 0.5) * 0.08
         );
         level.addFreshEntity(tnt);
     }
