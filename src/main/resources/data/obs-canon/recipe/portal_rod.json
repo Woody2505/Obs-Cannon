@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:obsidian",
+    "minecraft:obsidian",
+    "minecraft:flint_and_steel",
+    "minecraft:tnt_minecart"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Portal Storm",
+        "color": "dark_purple",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "portal",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}
