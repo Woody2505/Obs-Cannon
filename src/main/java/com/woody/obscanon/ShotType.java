@@ -19,6 +19,7 @@ public enum ShotType {
     BOSS("boss", "Boss Cannon", "§4Boss Cannon"),
     WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke"),
     ARROW("arrow", "Arrow Shot", "§bArrow Shot"),
+    PORTAL("portal", "Portal Storm", "§5Portal Storm"),
     STASIS("stasis", "Stasis Rod", "§3Stasis Rod");
 
     private final String id;
@@ -52,10 +53,6 @@ public enum ShotType {
         return null;
     }
 
-    /**
-     * Creates a fishing rod ItemStack configured for this shot type and tier (1-3).
-     * Stasis ignores tier.
-     */
     public ItemStack createRod(int tier) {
         tier = Math.max(1, Math.min(3, tier));
         if (this == STASIS) tier = 1;
@@ -78,14 +75,10 @@ public enum ShotType {
         return stack;
     }
 
-    /** Convenience: tier 1 */
     public ItemStack createRod() {
         return createRod(1);
     }
 
-    /**
-     * Checks if the given stack is one of our special rods and returns the type.
-     */
     public static ShotType fromStack(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !stack.is(Items.FISHING_ROD)) {
             return null;
@@ -104,9 +97,6 @@ public enum ShotType {
         return fromId(tag.getStringOr("obs_canon_type", ""));
     }
 
-    /**
-     * Returns the tier stored on the rod (1-3). Defaults to 1.
-     */
     public static int getTierFromStack(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 1;
 
