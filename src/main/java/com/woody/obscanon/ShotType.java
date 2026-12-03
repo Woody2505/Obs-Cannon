@@ -11,14 +11,14 @@ import net.minecraft.nbt.CompoundTag;
  * All available orbital strike types.
  */
 public enum ShotType {
-    NUKE("nuke", "Nuke Shot", "§cNuke Shot"),
+    NUKE("nuke", "Orbital Strike", "§cOrbital Strike"),
     STAB("stab", "Stab Shot", "§6Stab Shot"),
     WITHER("wither", "Wither Cannon", "§5Wither Cannon"),
     WOLF("wolf", "Wolf Rod", "§aWolf Rod"),
-    MINECART("minecart", "TNT Minecart Shot", "§eTNT Minecart Shot"),
+    MINECART("minecart", "TNT Minecart Regen", "§eTNT Minecart Regen"),
     BOSS("boss", "Boss Cannon", "§4Boss Cannon"),
     WITHERNUKE("withernuke", "Wither Nuke", "§dWither Nuke"),
-    ARROW("arrow", "Arrow Shot", "§bArrow Shot"),
+    ARROW("arrow", "Arrow Cannon", "§bArrow Cannon"),
     PORTAL("portal", "Portal Storm", "§5Portal Storm"),
     STASIS("stasis", "Stasis Rod", "§3Stasis Rod");
 
