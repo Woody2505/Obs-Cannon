@@ -79,7 +79,7 @@ Higher tiers (II / III) are only available via `/obs give`.
 | `wither_cannon` | **Wither Cannon** | Dense multi-layer blue wither-skull shells |
 | `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
 | `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
-| `boss_cannon` | **Boss Cannon** | Withers + Wardens at the target |
+| `boss_cannon` | **Boss Cannon** | Withers + Wardens + ~20 Creakings (scales with tier) |
 | `wither_nuke` | **Wither Nuke** | Wither shells + TNT rings |
 | `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
 | `portal_storm` | **Portal Storm** | Portals spawn gradually in a ~50 block radius, 20–40 blocks above the aim point; TNT minecarts fly out with momentum |
