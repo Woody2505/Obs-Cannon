@@ -7,9 +7,18 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 
 ---
 
-## Features
+## Quick Start
 
-### Commands (requires OP level 2+)
+1. Install Fabric Loader + Fabric API for Minecraft **26.3**
+2. Put the mod JAR in your `mods` folder
+3. In-game use `/obs give <type> [1|2|3]` or craft a Tier 1 rod
+4. Look at a block and **right-click** to fire
+
+---
+
+## Commands
+
+Requires OP level 2+
 
 | Command | Description |
 |---------|-------------|
@@ -17,38 +26,74 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 | `/obs give <player> <type> [1\|2\|3]` | Gives the selected rod to another player |
 | `/obs list` | Lists all available shot types + tier info |
 
-### Command IDs
-
-| Command ID | Name on the rod |
-|------------|-----------------|
-| `orbital_strike` | Orbital Strike |
-| `stab` | Stab Shot |
-| `wither_cannon` | Wither Cannon |
-| `wolf_rod` | Wolf Rod |
-| `minecart_regen` | TNT Minecart Regen |
-| `boss_cannon` | Boss Cannon |
-| `wither_nuke` | Wither Nuke |
-| `arrow_cannon` | Arrow Cannon |
-| `portal_storm` | Portal Storm |
-| `stasis_rod` | Stasis Rod |
-
-Older IDs (`nuke`, `wither`, `withercannon`, …) still work as aliases.
-
-Examples:
+**Examples**
 ```
 /obs give orbital_strike
-/obs give wither_cannon 2
+/obs give wither_cannon 3
 /obs give portal_storm
 ```
 
-### Creative Tab
+---
 
-All rods (Tier 1–3) appear in the **Obs Canon** creative tab.
+## Shot Types
 
-### Crafting (Tier 1 only)
+| Command ID | Name | Effect |
+|------------|------|--------|
+| `orbital_strike` | **Orbital Strike** | Clean concentric TNT rings above the target |
+| `stab` | **Stab Shot** | Vertical TNT column |
+| `wither_cannon` | **Wither Cannon** | Dense half-dome of wither skulls (open top, closed bottom). Spawns 50 blocks above the target. Center collapses first |
+| `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
+| `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
+| `boss_cannon` | **Boss Cannon** | Withers + Wardens + ~20 Creakings (scales with tier) |
+| `wither_nuke` | **Wither Nuke** | Wither dome + TNT rings |
+| `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
+| `portal_storm` | **Portal Storm** | Floating nether portals spawn over ~1 second each in a ~50 block radius; TNT minecarts exit straight out of the portals |
+| `stasis_rod` | **Stasis Rod** | Save position → teleport back (then breaks) |
 
-| Rod | Recipe (shapeless) |
-|-----|--------------------|
+Older IDs (`nuke`, `wither`, `withercannon`, …) still work as aliases.
+
+### Special Behavior
+
+**Wither Cannon**
+- Dense hemispherical dome of wither skulls
+- Open side on top, closed side at the bottom
+- Spawns **50 blocks** above the aimed block
+- Center falls first, outer parts follow with more outward motion
+- Size and density scale with tier
+
+**Portal Storm**
+- Portals appear one after another (~1 second apart)
+- Random positions in a ~50 block radius
+- Always 20–40 blocks above the aim height
+- Real nether portal frames
+- TNT minecarts spawn just in front of the opening and fly straight outward
+
+**Stasis Rod**
+1. Right-click once → save current position
+2. Right-click again → teleport back and break the rod
+
+---
+
+## Tiers
+
+Except Stasis Rod
+
+| Tier | Strength | How to get |
+|------|----------|------------|
+| **1** | 1× | Craftable (default) |
+| **2** | 3× | `/obs give` only |
+| **3** | 9× | `/obs give` only |
+
+Strength multipliers are configurable.
+
+---
+
+## Crafting (Tier 1 only)
+
+All recipes are shapeless.
+
+| Rod | Ingredients |
+|-----|-------------|
 | Orbital Strike | Fishing Rod + 3× TNT + Fire Charge |
 | Stab Shot | Fishing Rod + 2× TNT + Iron Sword |
 | Wither Cannon | Fishing Rod + Wither Skeleton Skull + 2× Soul Sand |
@@ -60,59 +105,13 @@ All rods (Tier 1–3) appear in the **Obs Canon** creative tab.
 | Portal Storm | Fishing Rod + 2× Obsidian + Flint and Steel + TNT Minecart |
 | Stasis Rod | Fishing Rod + 2× Ender Pearl + Chorus Fruit |
 
-Higher tiers (II / III) are only available via `/obs give`.
+All rods (Tier 1–3) also appear in the **Obs Canon** creative tab.
 
-### Tiers (except Stasis)
+---
 
-| Tier | Strength | Description |
-|------|----------|-------------|
-| 1 | 1× | Normal (default, craftable) |
-| 2 | 3× | Stronger (configurable) |
-| 3 | 9× | Very strong (configurable) |
+## Extra
 
-### Available Shot Types
-
-| Type | Name | Effect |
-|------|------|--------|
-| `orbital_strike` | **Orbital Strike** | Clean concentric TNT rings above the target |
-| `stab` | **Stab Shot** | Vertical TNT column |
-| `wither_cannon` | **Wither Cannon** | Dense half-dome of wither skulls above the target. Center collapses downward first, then spreads outward |
-| `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
-| `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
-| `boss_cannon` | **Boss Cannon** | Withers + Wardens + ~20 Creakings (scales with tier) |
-| `wither_nuke` | **Wither Nuke** | Wither dome + TNT rings |
-| `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
-| `portal_storm` | **Portal Storm** | Floating nether portals spawn over ~1 second each in a ~50 block radius; TNT minecarts exit straight out of the portals |
-| `stasis_rod` | **Stasis Rod** | Save position → teleport back (then breaks) |
-
-### Extra (Unstable-style)
-
-- **Wither death sound** when a player kills another player (PvP)
-
-### How to use (normal rods)
-
-1. Craft a rod or `/obs give <type> [tier]`
-2. Look at a block (range from config)
-3. **Right-click** → fire (rod breaks if `rodsBreak` is true)
-
-### Stasis Rod
-
-1. Right-click once → save current position
-2. Right-click again → teleport back and break the rod
-
-### Portal Storm details
-
-- Portals appear **one after another** (~1 second apart)
-- Random positions in a **~50 block radius** around the aim point
-- Always **20–40 blocks above** the aim height
-- Real nether portal frames; TNT minecarts spawn just in front of the opening and fly straight outward
-
-### Wither Cannon details
-
-- Forms a dense hemispherical dome of wither skulls above the target
-- Center of the dome falls downward first
-- Outer parts follow with more outward motion, creating a collapsing-from-middle effect
-- Density and size scale with tier
+- **Wither death sound** plays when a player kills another player (PvP)
 
 ---
 
@@ -120,17 +119,19 @@ Higher tiers (II / III) are only available via `/obs give`.
 
 File: `config/obs-canon.json` (created on first launch)
 
-| Option | Default | Meaning |
-|--------|---------|--------|
+| Option | Default | Description |
+|--------|---------|-------------|
 | `maxRange` | 200 | Aim range (blocks) |
 | `rodsBreak` | true | Consume normal rods on use |
-| `tier2Multiplier` / `tier3Multiplier` | 3 / 9 | Tier strength |
+| `tier2Multiplier` | 3 | Tier 2 strength |
+| `tier3Multiplier` | 9 | Tier 3 strength |
 | `nukeRingCount` | 6 | Orbital Strike rings |
-| `witherBaseLayers` | 5 | Wither shell layers (legacy / fallback) |
-| `witherMaxSkullsPerRing` | 220 | Lag cap |
-| `arrowBaseCount` / `bossBaseCount` / `wolfBaseCount` | 120 / 2 / 18 | Base counts |
+| `witherMaxSkullsPerRing` | 220 | Lag cap for wither skulls |
+| `arrowBaseCount` | 120 | Base arrow count |
+| `bossBaseCount` | 2 | Base boss count |
+| `wolfBaseCount` | 18 | Base wolf count |
 
-Restart after editing.
+Restart the game after editing.
 
 ---
 
@@ -148,7 +149,7 @@ Restart after editing.
 ./gradlew build
 ```
 
-JAR: `build/libs/`
+The finished JAR is in `build/libs/`.
 
 ---
 
