@@ -6,8 +6,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,8 +40,6 @@ public final class StrikeExecutor {
     public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type, int tier) {
         int factor = ObsCanonConfig.CONFIG.factorForTier(tier);
 
-        playFireSound(level, target, type);
-
         switch (type) {
             case NUKE -> fireNuke(level, target, factor);
             case STAB -> fireStab(level, target, factor);
@@ -64,23 +60,6 @@ public final class StrikeExecutor {
 
     public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type) {
         fire(player, level, target, type, 1);
-    }
-
-    private static void playFireSound(ServerLevel level, BlockPos target, ShotType type) {
-        var sound = switch (type) {
-            case NUKE, WITHERNUKE -> SoundEvents.ELDER_GUARDIAN_CURSE;
-            case STAB, SIDEWAYS -> SoundEvents.GENERIC_EXPLODE.value();
-            case WITHER -> SoundEvents.WITHER_SPAWN;
-            case WOLF -> SoundEvents.WOLF_GROWL;
-            case MINECART -> SoundEvents.MINECART_RIDING;
-            case BOSS -> SoundEvents.WITHER_SPAWN;
-            case ARROW -> SoundEvents.ARROW_SHOOT;
-            case PORTAL -> SoundEvents.PORTAL_TRAVEL;
-            case STASIS -> SoundEvents.ENDERMAN_TELEPORT;
-        };
-
-        level.playSound(null, target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5,
-                sound, SoundSource.HOSTILE, 1.8f, 0.9f + RANDOM.nextFloat() * 0.2f);
     }
 
     private static void fireNuke(ServerLevel level, BlockPos target, int factor) {
@@ -122,17 +101,15 @@ public final class StrikeExecutor {
 
         int bottomY;
         if (factor <= 1) {
-            // Tier 1: stop around deepslate top (Y=0 in the overworld)
             bottomY = Math.max(level.getMinY() + 5, 0);
             if (target.getY() < 16) {
                 bottomY = Math.max(level.getMinY() + 5, target.getY() - 40);
             }
         } else {
-            // Tier 2+: all the way to near bedrock
             bottomY = level.getMinY() + 2;
         }
 
-        int radius = Math.max(0, factor - 1); // wider shaft at higher tiers
+        int radius = Math.max(0, factor - 1);
 
         for (int y = topY; y >= bottomY; y--) {
             int fuse = 35 + (topY - y) / 10;
@@ -145,13 +122,8 @@ public final class StrikeExecutor {
         }
     }
 
-    /**
-     * Horizontal stab in the direction the player is looking.
-     * Carves a tunnel from the aim point forward.
-     */
     private static void fireSidewaysStab(ServerLevel level, BlockPos target, ServerPlayer player, int factor) {
         Vec3 look = player.getViewVector(1.0f);
-        // Flatten to horizontal direction
         double lx = look.x;
         double lz = look.z;
         double len = Math.sqrt(lx * lx + lz * lz);
@@ -164,7 +136,7 @@ public final class StrikeExecutor {
         lz /= len;
 
         int length = 40 + factor * 20;
-        int radius = factor; // tunnel radius
+        int radius = factor;
 
         double startX = target.getX() + 0.5;
         double startY = target.getY() + 0.5;
@@ -178,7 +150,6 @@ public final class StrikeExecutor {
             for (int dy = -radius; dy <= radius; dy++) {
                 for (int lat = -radius; lat <= radius; lat++) {
                     if (dy * dy + lat * lat > radius * radius + 0.1) continue;
-                    // Perpendicular offset in XZ
                     double ox = -lz * lat;
                     double oz = lx * lat;
                     spawnTntFixed(level, cx + ox, startY + dy, cz + oz, fuse);
@@ -467,7 +438,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** TNT that stays in place (no random drift) — used for stab columns. */
     private static void spawnTntFixed(ServerLevel level, double x, double y, double z, int fuseTicks) {
         PrimedTnt tnt = EntityTypes.TNT.create(level, EntitySpawnReason.TRIGGERED);
         if (tnt == null) return;
