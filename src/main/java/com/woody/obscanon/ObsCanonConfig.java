@@ -55,33 +55,29 @@ public final class ObsCanonConfig {
         }
     }
 
-    /** All configurable values with defaults. */
     public static class Data {
-        // General
         public double maxRange = 200.0;
         public boolean rodsBreak = true;
 
-        // Tiers (Stasis has no tiers)
         public int tier2Multiplier = 3;
         public int tier3Multiplier = 9;
 
-        // Nuke
         public int nukeRingCount = 6;
 
-        // Wither cannon
         public int witherBaseLayers = 5;
         public int witherMaxSkullsPerRing = 220;
+        /** Hard lag cap for a single wither cannon shot */
+        public int maxWitherSkulls = 2000;
 
-        // Arrow
         public int arrowBaseCount = 120;
-
-        // Boss
         public int bossBaseCount = 2;
-
-        // Wolf
         public int wolfBaseCount = 18;
 
-        /** Keep values in sensible bounds. */
+        /** Max creakings per boss cannon shot */
+        public int maxCreakings = 60;
+        /** Max portals per portal storm */
+        public int maxPortals = 24;
+
         public void clamp() {
             maxRange = Math.max(16.0, Math.min(512.0, maxRange));
             tier2Multiplier = Math.max(1, Math.min(20, tier2Multiplier));
@@ -89,9 +85,12 @@ public final class ObsCanonConfig {
             nukeRingCount = Math.max(1, Math.min(12, nukeRingCount));
             witherBaseLayers = Math.max(1, Math.min(12, witherBaseLayers));
             witherMaxSkullsPerRing = Math.max(20, Math.min(400, witherMaxSkullsPerRing));
+            maxWitherSkulls = Math.max(50, Math.min(5000, maxWitherSkulls));
             arrowBaseCount = Math.max(10, Math.min(500, arrowBaseCount));
             bossBaseCount = Math.max(1, Math.min(10, bossBaseCount));
             wolfBaseCount = Math.max(1, Math.min(100, wolfBaseCount));
+            maxCreakings = Math.max(0, Math.min(200, maxCreakings));
+            maxPortals = Math.max(1, Math.min(48, maxPortals));
         }
 
         public int factorForTier(int tier) {
