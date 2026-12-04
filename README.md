@@ -58,9 +58,9 @@ Older IDs still work as aliases.
 
 - **Stab fix** — fixed TNT column, Tier 1 depth to deepslate, higher tiers to bedrock
 - **Sideways Stab** — new horizontal tunnel shot
-- **Fire sounds** — each shot type plays a distinct sound on fire
 - **Lag caps** in config: `maxWitherSkulls`, `maxPortals`, `maxCreakings`
 - **Python helper menu** (`tools/obs_menu.py`)
+- Rods play the **vanilla item break sound** when they break
 
 ---
 
@@ -113,7 +113,7 @@ Except Stasis Rod
 ## Extra
 
 - **Wither death sound** on player kill (PvP)
-- **Fire sounds** when a rod is used
+- **Vanilla item-break sound** when a rod breaks (`rodsBreak` / Stasis teleport)
 
 ---
 
