@@ -6,6 +6,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,9 +42,12 @@ public final class StrikeExecutor {
     public static void fire(ServerPlayer player, ServerLevel level, BlockPos target, ShotType type, int tier) {
         int factor = ObsCanonConfig.CONFIG.factorForTier(tier);
 
+        playFireSound(level, target, type);
+
         switch (type) {
             case NUKE -> fireNuke(level, target, factor);
             case STAB -> fireStab(level, target, factor);
+            case SIDEWAYS -> fireSidewaysStab(level, target, player, factor);
             case WITHER -> fireWither(level, target, factor);
             case WOLF -> fireWolf(level, target, player, factor);
             case MINECART -> fireMinecart(level, target, factor);
@@ -50,7 +55,7 @@ public final class StrikeExecutor {
             case WITHERNUKE -> fireWitherNuke(level, target, factor);
             case ARROW -> fireArrow(level, target, factor);
             case PORTAL -> firePortalStorm(level, target, factor);
-            case STASIS -> {} // handled specially in RodUseHandler
+            case STASIS -> {}
         }
 
         ObsCanonMod.LOGGER.info("{} fired {} (tier {}, factor {}) at {}",
@@ -61,12 +66,29 @@ public final class StrikeExecutor {
         fire(player, level, target, type, 1);
     }
 
+    private static void playFireSound(ServerLevel level, BlockPos target, ShotType type) {
+        var sound = switch (type) {
+            case NUKE, WITHERNUKE -> SoundEvents.ELDER_GUARDIAN_CURSE;
+            case STAB, SIDEWAYS -> SoundEvents.GENERIC_EXPLODE.value();
+            case WITHER -> SoundEvents.WITHER_SPAWN;
+            case WOLF -> SoundEvents.WOLF_GROWL;
+            case MINECART -> SoundEvents.MINECART_RIDING;
+            case BOSS -> SoundEvents.WITHER_SPAWN;
+            case ARROW -> SoundEvents.ARROW_SHOOT;
+            case PORTAL -> SoundEvents.PORTAL_TRAVEL;
+            case STASIS -> SoundEvents.ENDERMAN_TELEPORT;
+        };
+
+        level.playSound(null, target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5,
+                sound, SoundSource.HOSTILE, 1.8f, 0.9f + RANDOM.nextFloat() * 0.2f);
+    }
+
     private static void fireNuke(ServerLevel level, BlockPos target, int factor) {
         int centerX = target.getX();
         int centerZ = target.getZ();
         int baseY = Math.min(level.getMaxY() - 10, target.getY() + 55);
 
-        spawnTnt(level, centerX + 0.5, baseY, centerZ + 0.5, 90);
+        spawnTntFixed(level, centerX + 0.5, baseY, centerZ + 0.5, 90);
 
         int[] radii = {5, 10, 15, 20, 26, 32};
         int[] baseCounts = {16, 24, 32, 40, 48, 56};
@@ -82,50 +104,105 @@ public final class StrikeExecutor {
                 double x = centerX + 0.5 + radius * Math.cos(angle);
                 double z = centerZ + 0.5 + radius * Math.sin(angle);
                 double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.8;
-                spawnTnt(level, x, y, z, 75 + RANDOM.nextInt(25));
-            }
-        }
-    }
-
-    private static void fireStab(ServerLevel level, BlockPos target, int factor) {
-        int x = target.getX();
-        int z = target.getZ();
-        int topY = Math.min(level.getMaxY() - 5, target.getY() + 80);
-        int bottomY = Math.max(level.getMinY() + 5, target.getY() - 5);
-
-        int step = Math.max(1, 3 - factor / 3);
-        for (int y = topY; y >= bottomY; y -= step) {
-            for (int extra = 0; extra < factor; extra++) {
-                double offsetX = (RANDOM.nextDouble() - 0.5) * 1.5;
-                double offsetZ = (RANDOM.nextDouble() - 0.5) * 1.5;
-                spawnTnt(level, x + 0.5 + offsetX, y, z + 0.5 + offsetZ, 40 + (topY - y) / 4);
+                spawnTntFixed(level, x, y, z, 75 + RANDOM.nextInt(25));
             }
         }
     }
 
     /**
-     * Dense half-dome of wither skulls.
-     * Open side on top, closed side at the bottom (bowl shape).
-     * Spawns 50 blocks above the target. Center falls first.
+     * Vertical stab: fixed TNT column that drills a hole downward.
+     * Tier 1: down to around deepslate (Y=0).
+     * Tier 2+: down to near bedrock.
+     * TNT does not drift — zero velocity so the column stays tight.
      */
+    private static void fireStab(ServerLevel level, BlockPos target, int factor) {
+        int x = target.getX();
+        int z = target.getZ();
+        int topY = Math.min(level.getMaxY() - 5, Math.max(target.getY() + 48, 96));
+
+        int bottomY;
+        if (factor <= 1) {
+            // Tier 1: stop around deepslate top (Y=0 in the overworld)
+            bottomY = Math.max(level.getMinY() + 5, 0);
+            if (target.getY() < 16) {
+                bottomY = Math.max(level.getMinY() + 5, target.getY() - 40);
+            }
+        } else {
+            // Tier 2+: all the way to near bedrock
+            bottomY = level.getMinY() + 2;
+        }
+
+        int radius = Math.max(0, factor - 1); // wider shaft at higher tiers
+
+        for (int y = topY; y >= bottomY; y--) {
+            int fuse = 35 + (topY - y) / 10;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dz * dz > radius * radius + 0.1) continue;
+                    spawnTntFixed(level, x + 0.5 + dx, y, z + 0.5 + dz, fuse);
+                }
+            }
+        }
+    }
+
+    /**
+     * Horizontal stab in the direction the player is looking.
+     * Carves a tunnel from the aim point forward.
+     */
+    private static void fireSidewaysStab(ServerLevel level, BlockPos target, ServerPlayer player, int factor) {
+        Vec3 look = player.getViewVector(1.0f);
+        // Flatten to horizontal direction
+        double lx = look.x;
+        double lz = look.z;
+        double len = Math.sqrt(lx * lx + lz * lz);
+        if (len < 0.001) {
+            lx = 1;
+            lz = 0;
+            len = 1;
+        }
+        lx /= len;
+        lz /= len;
+
+        int length = 40 + factor * 20;
+        int radius = factor; // tunnel radius
+
+        double startX = target.getX() + 0.5;
+        double startY = target.getY() + 0.5;
+        double startZ = target.getZ() + 0.5;
+
+        for (int i = 0; i < length; i++) {
+            double cx = startX + lx * i;
+            double cz = startZ + lz * i;
+            int fuse = 30 + i / 4;
+
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int lat = -radius; lat <= radius; lat++) {
+                    if (dy * dy + lat * lat > radius * radius + 0.1) continue;
+                    // Perpendicular offset in XZ
+                    double ox = -lz * lat;
+                    double oz = lx * lat;
+                    spawnTntFixed(level, cx + ox, startY + dy, cz + oz, fuse);
+                }
+            }
+        }
+    }
+
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
         double centerX = target.getX() + 0.5;
         double centerZ = target.getZ() + 0.5;
-        // Spawn 50 blocks above the aimed block
         double baseY = Math.min(level.getMaxY() - 15, target.getY() + 50.0);
 
         double radius = 18.0 + factor * 6.5;
         int latSteps = 22 + factor * 5;
         int lonBase = 42 + factor * 16;
-        int maxSkulls = 1200 + factor * 900;
+        int maxSkulls = Math.min(ObsCanonConfig.CONFIG.maxWitherSkulls, 1200 + factor * 900);
 
         int spawned = 0;
 
         for (int lat = 0; lat <= latSteps; lat++) {
-            // theta from 0 (equator / open top) to PI/2 (bottom center / closed)
             double theta = (Math.PI / 2.0) * (lat / (double) latSteps);
-            double ringRadius = radius * Math.cos(theta);          // larger at the open top
-            double ringY = baseY - radius * Math.sin(theta);       // lower toward the closed bottom
+            double ringRadius = radius * Math.cos(theta);
+            double ringY = baseY - radius * Math.sin(theta);
 
             int count = Math.max(14, (int) (lonBase * (0.4 + Math.cos(theta))));
             count = Math.min(count, 160);
@@ -148,10 +225,7 @@ public final class StrikeExecutor {
                 skull.setDangerous(true);
                 skull.setOwner(null);
 
-                // 0 = outer/open top, 1 = closed bottom center
                 double centerFactor = Math.sin(theta);
-
-                // Bottom/center falls harder, outer parts more outward
                 double downward = -0.45 - centerFactor * 0.5 - RANDOM.nextDouble() * 0.18;
                 double outward = 0.16 - centerFactor * 0.12 + RANDOM.nextDouble() * 0.05;
 
@@ -220,7 +294,6 @@ public final class StrikeExecutor {
         }
     }
 
-    /** Boss Cannon: Withers + Wardens + ~20 Creakings (scales with tier). */
     private static void fireBoss(ServerLevel level, BlockPos target, int factor) {
         int bossCount = ObsCanonConfig.CONFIG.bossBaseCount * factor;
 
@@ -246,8 +319,7 @@ public final class StrikeExecutor {
             level.addFreshEntity(warden);
         }
 
-        // ~20 Creakings at tier 1, more at higher tiers
-        int creakingCount = 20 * factor;
+        int creakingCount = Math.min(ObsCanonConfig.CONFIG.maxCreakings, 20 * factor);
         for (int i = 0; i < creakingCount; i++) {
             double offsetX = (RANDOM.nextDouble() - 0.5) * 12;
             double offsetZ = (RANDOM.nextDouble() - 0.5) * 12;
@@ -278,7 +350,7 @@ public final class StrikeExecutor {
                 double x = centerX + 0.5 + radius * Math.cos(angle);
                 double z = centerZ + 0.5 + radius * Math.sin(angle);
                 double y = baseY + RANDOM.nextInt(6) - 2;
-                spawnTnt(level, x, y, z, 60 + RANDOM.nextInt(40));
+                spawnTntFixed(level, x, y, z, 60 + RANDOM.nextInt(40));
             }
         }
     }
@@ -324,9 +396,9 @@ public final class StrikeExecutor {
         double centerZ = target.getZ() + 0.5;
         int aimY = target.getY();
 
-        int portalCount = 8 + factor * 3;
+        int portalCount = Math.min(ObsCanonConfig.CONFIG.maxPortals, 8 + factor * 3);
         int cartsPerPortal = 3 + factor;
-        int delayBetweenTicks = 20; // 1 second per portal
+        int delayBetweenTicks = 20;
 
         int startTick = server.getTickCount();
 
@@ -349,19 +421,15 @@ public final class StrikeExecutor {
                 boolean xAxis = (index % 2 == 0);
                 placeFloatingPortal(level, px, py, pz, xAxis);
 
-                // Portal center (inside the opening)
                 double portalMidX = px + (xAxis ? 1.5 : 0.5);
                 double portalMidZ = pz + (xAxis ? 0.5 : 1.5);
                 double portalMidY = py + 2.0;
 
-                // Direction straight out of the portal plane (away from the frame)
-                // Alternate sides so they don't all go the same way
                 double side = (index % 2 == 0) ? 1.0 : -1.0;
                 double dirX = xAxis ? 0.0 : side;
                 double dirZ = xAxis ? side : 0.0;
 
                 for (int c = 0; c < cartsPerPortal; c++) {
-                    // spawn slightly in front of the portal opening so they don't hit the frame
                     double spawnX = portalMidX + dirX * 1.2;
                     double spawnZ = portalMidZ + dirZ * 1.2;
                     double spawnY = portalMidY + (RANDOM.nextDouble() - 0.5) * 0.6;
@@ -399,17 +467,14 @@ public final class StrikeExecutor {
         }
     }
 
-    private static void spawnTnt(ServerLevel level, double x, double y, double z, int fuseTicks) {
+    /** TNT that stays in place (no random drift) — used for stab columns. */
+    private static void spawnTntFixed(ServerLevel level, double x, double y, double z, int fuseTicks) {
         PrimedTnt tnt = EntityTypes.TNT.create(level, EntitySpawnReason.TRIGGERED);
         if (tnt == null) return;
 
         tnt.setPos(x, y, z);
-        tnt.setFuse(fuseTicks);
-        tnt.setDeltaMovement(
-                (RANDOM.nextDouble() - 0.5) * 0.08,
-                -0.05,
-                (RANDOM.nextDouble() - 0.5) * 0.08
-        );
+        tnt.setFuse(Math.max(1, fuseTicks));
+        tnt.setDeltaMovement(0.0, 0.0, 0.0);
         level.addFreshEntity(tnt);
     }
 
