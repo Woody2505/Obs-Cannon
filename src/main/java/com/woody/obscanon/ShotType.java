@@ -4,34 +4,40 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+
+import java.util.List;
 
 /**
  * All available orbital strike types.
  * Command IDs use underscores; rod names use spaces.
+ * modelData drives the custom item model (TNT / explosion themed).
  */
 public enum ShotType {
-    NUKE("orbital_strike", "Orbital Strike", "§cOrbital Strike"),
-    STAB("stab", "Stab Shot", "§6Stab Shot"),
-    SIDEWAYS("sideways_stab", "Sideways Stab", "§6Sideways Stab"),
-    WITHER("wither_cannon", "Wither Cannon", "§5Wither Cannon"),
-    WOLF("wolf_rod", "Wolf Rod", "§aWolf Rod"),
-    MINECART("minecart_regen", "TNT Minecart Regen", "§eTNT Minecart Regen"),
-    BOSS("boss_cannon", "Boss Cannon", "§4Boss Cannon"),
-    WITHERNUKE("wither_nuke", "Wither Nuke", "§dWither Nuke"),
-    ARROW("arrow_cannon", "Arrow Cannon", "§bArrow Cannon"),
-    PORTAL("portal_storm", "Portal Storm", "§5Portal Storm"),
-    STASIS("stasis_rod", "Stasis Rod", "§3Stasis Rod");
+    NUKE("orbital_strike", "Orbital Strike", "§cOrbital Strike", 1),
+    STAB("stab", "Stab Shot", "§6Stab Shot", 2),
+    SIDEWAYS("sideways_stab", "Sideways Stab", "§6Sideways Stab", 3),
+    WITHER("wither_cannon", "Wither Cannon", "§5Wither Cannon", 4),
+    WOLF("wolf_rod", "Wolf Rod", "§aWolf Rod", 5),
+    MINECART("minecart_regen", "TNT Minecart Regen", "§eTNT Minecart Regen", 6),
+    BOSS("boss_cannon", "Boss Cannon", "§4Boss Cannon", 7),
+    WITHERNUKE("wither_nuke", "Wither Nuke", "§dWither Nuke", 8),
+    ARROW("arrow_cannon", "Arrow Cannon", "§bArrow Cannon", 9),
+    PORTAL("portal_storm", "Portal Storm", "§5Portal Storm", 10),
+    STASIS("stasis_rod", "Stasis Rod", "§3Stasis Rod", 11);
 
     private final String id;
     private final String displayName;
     private final String coloredName;
+    private final int modelData;
 
-    ShotType(String id, String displayName, String coloredName) {
+    ShotType(String id, String displayName, String coloredName, int modelData) {
         this.id = id;
         this.displayName = displayName;
         this.coloredName = coloredName;
+        this.modelData = modelData;
     }
 
     public String getId() {
@@ -44,6 +50,10 @@ public enum ShotType {
 
     public String getColoredName() {
         return coloredName;
+    }
+
+    public int getModelData() {
+        return modelData;
     }
 
     public static ShotType fromId(String id) {
@@ -82,6 +92,10 @@ public enum ShotType {
             name += " " + (tier == 2 ? "II" : "III");
         }
         stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+
+        // Distinct look per shot (resource pack models)
+        stack.set(DataComponents.CUSTOM_MODEL_DATA,
+                new CustomModelData(List.of((float) modelData), List.of(), List.of(), List.of()));
 
         CompoundTag tag = new CompoundTag();
         tag.putString("obs_canon_type", id);
