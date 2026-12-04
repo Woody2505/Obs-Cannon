@@ -10,9 +10,18 @@ Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither C
 ## Quick Start
 
 1. Install Fabric Loader + Fabric API for Minecraft **26.3**
-2. Put the mod JAR in your `mods` folder
-3. In-game use `/obs give <type> [1|2|3]` or craft a Tier 1 rod
-4. Look at a block and **right-click** to fire
+2. Install **Cloth Config** (required) and **Mod Menu** (recommended)
+3. Put the mod JAR in your `mods` folder
+4. In-game use `/obs give <type> [1|2|3]` or craft a Tier 1 rod
+5. Look at a block and **right-click** to fire
+
+### In-game config (Mod Menu)
+
+1. Title screen or pause menu → **Mods**
+2. Select **Obs Canon** → **Config**
+3. Change range, tiers, lag caps, etc. and save
+
+Values are written to `config/obs-canon.json`.
 
 ---
 
@@ -59,6 +68,7 @@ Older IDs still work as aliases.
 - **Stab fix** — fixed TNT column, Tier 1 depth to deepslate, higher tiers to bedrock
 - **Sideways Stab** — new horizontal tunnel shot
 - **Lag caps** in config: `maxWitherSkulls`, `maxPortals`, `maxCreakings`
+- **Mod Menu config screen** (Cloth Config)
 - **Python helper menu** (`tools/obs_menu.py`)
 - Rods play the **vanilla item break sound** when they break
 
@@ -119,7 +129,8 @@ Except Stasis Rod
 
 ## Config
 
-File: `config/obs-canon.json` (created on first launch)
+**In-game:** Mod Menu → Obs Canon → Config  
+**File:** `config/obs-canon.json` (created on first launch)
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -132,8 +143,6 @@ File: `config/obs-canon.json` (created on first launch)
 | `maxCreakings` | 60 | Max creakings per boss shot |
 | `arrowBaseCount` / `bossBaseCount` / `wolfBaseCount` | 120 / 2 / 18 | Base counts |
 
-Restart after editing.
-
 ---
 
 ## Requirements
@@ -141,6 +150,8 @@ Restart after editing.
 - Java **25**
 - Minecraft **26.3**
 - Fabric Loader + Fabric API
+- **Cloth Config** (required for config UI)
+- **Mod Menu** (recommended — opens the config button)
 
 ## Build
 
