@@ -54,28 +54,12 @@ Requires OP level 2+
 
 Older IDs still work as aliases.
 
-### Item looks (custom models)
-
-Each rod uses **CustomModelData** so it does not look like a normal fishing rod. Themed with vanilla item textures (TNT / skull / bone / …) matching the shot:
-
-| Shot | Looks like |
-|------|------------|
-| Orbital Strike | TNT |
-| Stab / Sideways | Firework / TNT Minecart |
-| Wither Cannon | Wither skeleton skull |
-| Wolf Rod | Bone |
-| Boss Cannon | Nether star |
-| Portal Storm | Eye of ender |
-| Stasis Rod | Ender pearl |
-| … | … |
-
 ### v1.1 highlights
 
 - **Stab fix** — fixed TNT column, Tier 1 depth to deepslate, higher tiers to bedrock
 - **Sideways Stab** — new horizontal tunnel shot
 - **Fire sounds** — each shot type plays a distinct sound on fire
 - **Lag caps** in config: `maxWitherSkulls`, `maxPortals`, `maxCreakings`
-- **Custom models** per rod type
 - **Python helper menu** (`tools/obs_menu.py`)
 
 ---
