@@ -1,6 +1,6 @@
 # Obs Canon
 
-**Fabric mod for Minecraft 26.3**
+**Fabric mod for Minecraft 26.3** · Current: **v1.1**
 
 Call down devastating orbital strikes using special fishing rods.  
 Inspired by the Orbital Strike Cannons from Wemmbu / cubicmetre and the Wither Cannon from Spoke's Unstable SMP.
@@ -29,8 +29,9 @@ Requires OP level 2+
 **Examples**
 ```
 /obs give orbital_strike
+/obs give stab 2
+/obs give sideways_stab
 /obs give wither_cannon 3
-/obs give portal_storm
 ```
 
 ---
@@ -40,37 +41,25 @@ Requires OP level 2+
 | Command ID | Name | Effect |
 |------------|------|--------|
 | `orbital_strike` | **Orbital Strike** | Clean concentric TNT rings above the target |
-| `stab` | **Stab Shot** | Vertical TNT column |
-| `wither_cannon` | **Wither Cannon** | Dense half-dome of wither skulls (open top, closed bottom). Spawns 50 blocks above the target. Center collapses first |
+| `stab` | **Stab Shot** | Vertical hole: Tier 1 ~to deepslate (Y=0), Tier 2+ to bedrock. TNT stays fixed (no drift) |
+| `sideways_stab` | **Sideways Stab** | Horizontal tunnel in look direction |
+| `wither_cannon` | **Wither Cannon** | Dense half-dome of wither skulls (open top, closed bottom), 50 blocks above target |
 | `wolf_rod` | **Wolf Rod** | Tamed wolves with Strength I, Regen I, Speed II + wolf armor |
 | `minecart_regen` | **TNT Minecart Regen** | Rings of TNT minecarts |
 | `boss_cannon` | **Boss Cannon** | Withers + Wardens + ~20 Creakings (scales with tier) |
 | `wither_nuke` | **Wither Nuke** | Wither dome + TNT rings |
 | `arrow_cannon` | **Arrow Cannon** | Dense critical arrow rain |
-| `portal_storm` | **Portal Storm** | Floating nether portals spawn over ~1 second each in a ~50 block radius; TNT minecarts exit straight out of the portals |
+| `portal_storm` | **Portal Storm** | Floating nether portals (~1s apart); TNT minecarts exit the portals |
 | `stasis_rod` | **Stasis Rod** | Save position → teleport back (then breaks) |
 
-Older IDs (`nuke`, `wither`, `withercannon`, …) still work as aliases.
+Older IDs still work as aliases.
 
-### Special Behavior
+### v1.1 highlights
 
-**Wither Cannon**
-- Dense hemispherical dome of wither skulls
-- Open side on top, closed side at the bottom
-- Spawns **50 blocks** above the aimed block
-- Center falls first, outer parts follow with more outward motion
-- Size and density scale with tier
-
-**Portal Storm**
-- Portals appear one after another (~1 second apart)
-- Random positions in a ~50 block radius
-- Always 20–40 blocks above the aim height
-- Real nether portal frames
-- TNT minecarts spawn just in front of the opening and fly straight outward
-
-**Stasis Rod**
-1. Right-click once → save current position
-2. Right-click again → teleport back and break the rod
+- **Stab fix** — fixed TNT column, Tier 1 depth to deepslate, higher tiers to bedrock
+- **Sideways Stab** — new horizontal tunnel shot
+- **Fire sounds** — each shot type plays a distinct sound on fire
+- **Lag caps** in config: `maxWitherSkulls`, `maxPortals`, `maxCreakings`
 
 ---
 
@@ -84,18 +73,15 @@ Except Stasis Rod
 | **2** | 3× | `/obs give` only |
 | **3** | 9× | `/obs give` only |
 
-Strength multipliers are configurable.
-
 ---
 
 ## Crafting (Tier 1 only)
-
-All recipes are shapeless.
 
 | Rod | Ingredients |
 |-----|-------------|
 | Orbital Strike | Fishing Rod + 3× TNT + Fire Charge |
 | Stab Shot | Fishing Rod + 2× TNT + Iron Sword |
+| Sideways Stab | Fishing Rod + 2× TNT + Piston |
 | Wither Cannon | Fishing Rod + Wither Skeleton Skull + 2× Soul Sand |
 | Wolf Rod | Fishing Rod + 4× Bone |
 | TNT Minecart Regen | Fishing Rod + TNT Minecart + TNT |
@@ -105,13 +91,12 @@ All recipes are shapeless.
 | Portal Storm | Fishing Rod + 2× Obsidian + Flint and Steel + TNT Minecart |
 | Stasis Rod | Fishing Rod + 2× Ender Pearl + Chorus Fruit |
 
-All rods (Tier 1–3) also appear in the **Obs Canon** creative tab.
-
 ---
 
 ## Extra
 
-- **Wither death sound** plays when a player kills another player (PvP)
+- **Wither death sound** on player kill (PvP)
+- **Fire sounds** when a rod is used
 
 ---
 
@@ -121,17 +106,16 @@ File: `config/obs-canon.json` (created on first launch)
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `maxRange` | 200 | Aim range (blocks) |
-| `rodsBreak` | true | Consume normal rods on use |
-| `tier2Multiplier` | 3 | Tier 2 strength |
-| `tier3Multiplier` | 9 | Tier 3 strength |
-| `nukeRingCount` | 6 | Orbital Strike rings |
-| `witherMaxSkullsPerRing` | 220 | Lag cap for wither skulls |
-| `arrowBaseCount` | 120 | Base arrow count |
-| `bossBaseCount` | 2 | Base boss count |
-| `wolfBaseCount` | 18 | Base wolf count |
+| `maxRange` | 200 | Aim range |
+| `rodsBreak` | true | Consume rods on use |
+| `tier2Multiplier` / `tier3Multiplier` | 3 / 9 | Tier strength |
+| `nukeRingCount` | 6 | Orbital rings |
+| `maxWitherSkulls` | 2000 | Hard lag cap per wither shot |
+| `maxPortals` | 24 | Max portals in a storm |
+| `maxCreakings` | 60 | Max creakings per boss shot |
+| `arrowBaseCount` / `bossBaseCount` / `wolfBaseCount` | 120 / 2 / 18 | Base counts |
 
-Restart the game after editing.
+Restart after editing.
 
 ---
 
@@ -141,15 +125,13 @@ Restart the game after editing.
 - Minecraft **26.3**
 - Fabric Loader + Fabric API
 
----
-
 ## Build
 
 ```bash
 ./gradlew build
 ```
 
-The finished JAR is in `build/libs/`.
+JAR: `build/libs/` — tag a GitHub Release as **v1.1.0** when ready.
 
 ---
 

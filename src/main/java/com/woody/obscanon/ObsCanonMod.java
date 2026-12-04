@@ -27,7 +27,7 @@ public class ObsCanonMod implements ModInitializer {
 		RodUseHandler.register();
 		PlayerKillSoundHandler.register();
 
-		LOGGER.info("Obs Canon loaded! Use /obs give <orbital_strike|stab|wither_cannon|wolf_rod|minecart_regen|boss_cannon|wither_nuke|arrow_cannon|portal_storm|stasis_rod>");
+		LOGGER.info("Obs Canon loaded! Use /obs give <orbital_strike|stab|sideways_stab|wither_cannon|wolf_rod|minecart_regen|boss_cannon|wither_nuke|arrow_cannon|portal_storm|stasis_rod>");
 	}
 
 	public static Identifier id(String path) {

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:fishing_rod",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:piston"
+  ],
+  "result": {
+    "id": "minecraft:fishing_rod",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Sideways Stab",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:custom_data": {
+        "obs_canon_type": "sideways_stab",
+        "obs_canon_tier": 1
+      }
+    }
+  }
+}
