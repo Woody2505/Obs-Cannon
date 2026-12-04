@@ -3,7 +3,7 @@
 	"id": "obs-canon",
 	"version": "${version}",
 	"name": "Obs Canon",
-	"description": "Obs Canon - ein Minecraft Fabric Mod",
+	"description": "Orbital strike fishing rods — Unstable-style cannons for Fabric 26.3",
 	"authors": [
 		"Woody2505"
 	],
@@ -19,6 +19,9 @@
 		],
 		"client": [
 			"com.woody.obscanon.client.ObsCanonClient"
+		],
+		"modmenu": [
+			"com.woody.obscanon.client.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -28,6 +31,10 @@
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
 		"java": ">=25",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"cloth-config": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
