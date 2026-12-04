@@ -7,6 +7,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -48,12 +50,10 @@ public final class RodUseHandler {
 
         ServerLevel serverLevel = (ServerLevel) level;
 
-        // ===== STASIS ROD (special behavior) =====
         if (type == ShotType.STASIS) {
             return handleStasis(serverPlayer, serverLevel, stack);
         }
 
-        // ===== Normal strike rods =====
         double maxRange = ObsCanonConfig.CONFIG.maxRange;
         BlockHitResult hit = raycast(serverPlayer, maxRange);
 
@@ -68,9 +68,9 @@ public final class RodUseHandler {
         BlockPos target = hit.getBlockPos();
         int tier = ShotType.getTierFromStack(stack);
 
-        // Consume the rod if config says so
         if (ObsCanonConfig.CONFIG.rodsBreak) {
             stack.shrink(1);
+            playRodBreakSound(serverLevel, serverPlayer);
         }
 
         String tierSuffix = tier > 1 ? " (Tier " + tier + ")" : "";
@@ -84,11 +84,6 @@ public final class RodUseHandler {
         return InteractionResult.SUCCESS;
     }
 
-    /**
-     * Stasis Rod logic:
-     * - First use: save the player's current position on the rod.
-     * - Second use: teleport back to the saved point and consume the rod.
-     */
     private static InteractionResult handleStasis(ServerPlayer player, ServerLevel level, ItemStack stack) {
         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = customData != null ? customData.copyTag() : new CompoundTag();
@@ -118,8 +113,8 @@ public final class RodUseHandler {
 
             player.teleportTo(x, y, z);
 
-            // Stasis always breaks after teleport (one-time escape)
             stack.shrink(1);
+            playRodBreakSound(level, player);
 
             player.sendSystemMessage(
                     Component.literal("§bTeleported to stasis point!"),
@@ -127,6 +122,20 @@ public final class RodUseHandler {
             );
             return InteractionResult.SUCCESS;
         }
+    }
+
+    /** Vanilla sound when a tool/fishing rod breaks. */
+    private static void playRodBreakSound(ServerLevel level, ServerPlayer player) {
+        level.playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                SoundEvents.ITEM_BREAK,
+                SoundSource.PLAYERS,
+                1.0f,
+                0.9f + player.getRandom().nextFloat() * 0.2f
+        );
     }
 
     private static BlockHitResult raycast(ServerPlayer player, double range) {
