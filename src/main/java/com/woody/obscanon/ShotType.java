@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 public enum ShotType {
     NUKE("orbital_strike", "Orbital Strike", "§cOrbital Strike"),
     STAB("stab", "Stab Shot", "§6Stab Shot"),
+    SIDEWAYS("sideways_stab", "Sideways Stab", "§6Sideways Stab"),
     WITHER("wither_cannon", "Wither Cannon", "§5Wither Cannon"),
     WOLF("wolf_rod", "Wolf Rod", "§aWolf Rod"),
     MINECART("minecart_regen", "TNT Minecart Regen", "§eTNT Minecart Regen"),
@@ -45,10 +46,6 @@ public enum ShotType {
         return coloredName;
     }
 
-    /**
-     * Resolves a type from command / NBT id.
-     * Accepts underscore IDs and older aliases.
-     */
     public static ShotType fromId(String id) {
         if (id == null || id.isEmpty()) return null;
         String key = id.toLowerCase();
@@ -59,9 +56,9 @@ public enum ShotType {
             }
         }
 
-        // Aliases (old short + previous no-underscore IDs)
         return switch (key) {
             case "nuke", "orbital", "orbitalstrike" -> NUKE;
+            case "sideways", "sidewaysstab" -> SIDEWAYS;
             case "wither", "withercannon" -> WITHER;
             case "wolf", "wolfrod" -> WOLF;
             case "minecart", "minecartregen" -> MINECART;
