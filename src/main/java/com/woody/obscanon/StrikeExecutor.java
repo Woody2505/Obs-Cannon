@@ -159,45 +159,70 @@ public final class StrikeExecutor {
     }
 
     /**
-     * Wither Cannon adapted from orbital-fabric-1.4.
-     * Spawns a dense spherical burst of wither skulls from a point ~57 blocks above the target.
-     * Skulls explode outward in all directions (full sphere distribution).
+     * Dense half-dome of wither skulls.
+     * Open side on top, closed side at the bottom (bowl shape).
+     * Spawns 50 blocks above the target. Center falls first.
      */
     private static void fireWither(ServerLevel level, BlockPos target, int factor) {
-        double spawnX = target.getX() + 0.5;
-        double spawnY = Math.min(level.getMaxY() - 10, target.getY() + 57.0);
-        double spawnZ = target.getZ() + 0.5;
+        double centerX = target.getX() + 0.5;
+        double centerZ = target.getZ() + 0.5;
+        // Spawn 50 blocks above the aimed block
+        double baseY = Math.min(level.getMaxY() - 15, target.getY() + 50.0);
 
-        // Scale density with tier (base ~1200 like original, scaled by factor)
-        int totalSkulls = Math.min(ObsCanonConfig.CONFIG.maxWitherSkulls, 800 * factor);
+        double radius = 18.0 + factor * 6.5;
+        int latSteps = 22 + factor * 5;
+        int lonBase = 42 + factor * 16;
+        int maxSkulls = Math.min(ObsCanonConfig.CONFIG.maxWitherSkulls, 1200 + factor * 900);
 
-        // Range-based flatness similar to original (k ~ witherRange/2/57)
-        double k = (8.0 + factor * 2.0) / 2.0 / 57.0;
-        double maxFlatness = -1.0 / Math.sqrt(k * k + 1.0);
-        double rangeRatio = 1.0 + maxFlatness;
+        int spawned = 0;
 
-        double speed = 1.15 + factor * 0.1;
+        for (int lat = 0; lat <= latSteps; lat++) {
+            // theta from 0 (equator / open top) to PI/2 (bottom center / closed)
+            double theta = (Math.PI / 2.0) * (lat / (double) latSteps);
+            double ringRadius = radius * Math.cos(theta);          // larger at the open top
+            double ringY = baseY - radius * Math.sin(theta);       // lower toward the closed bottom
 
-        for (int i = 0; i < totalSkulls; i++) {
-            // Spherical distribution (full sphere, not hemisphere)
-            double y = -1.0 + RANDOM.nextDouble() * rangeRatio;
-            double theta = RANDOM.nextDouble() * 2.0 * Math.PI;
-            double radiusAtY = Math.sqrt(Math.max(0.0, 1.0 - y * y));
-            double dirX = Math.cos(theta) * radiusAtY;
-            double dirY = y;
-            double dirZ = Math.sin(theta) * radiusAtY;
+            int count = Math.max(14, (int) (lonBase * (0.4 + Math.cos(theta))));
+            count = Math.min(count, 160);
 
-            WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
-            if (skull == null) continue;
+            for (int lon = 0; lon < count; lon++) {
+                if (spawned >= maxSkulls) break;
 
-            skull.setPos(spawnX, spawnY, spawnZ);
-            skull.setDangerous(true);
-            skull.setOwner(null);
-            // Optional: make them harder to destroy
-            // skull.setInvulnerable(true);
+                double phi = 2 * Math.PI * lon / count;
+                double x = centerX + ringRadius * Math.cos(phi);
+                double z = centerZ + ringRadius * Math.sin(phi);
 
-            skull.setDeltaMovement(dirX * speed, dirY * speed, dirZ * speed);
-            level.addFreshEntity(skull);
+                x += (RANDOM.nextDouble() - 0.5) * 0.5;
+                z += (RANDOM.nextDouble() - 0.5) * 0.5;
+                double y = ringY + (RANDOM.nextDouble() - 0.5) * 0.3;
+
+                WitherSkull skull = EntityTypes.WITHER_SKULL.create(level, EntitySpawnReason.TRIGGERED);
+                if (skull == null) continue;
+
+                skull.setPos(x, y, z);
+                skull.setDangerous(true);
+                skull.setOwner(null);
+
+                // 0 = outer/open top, 1 = closed bottom center
+                double centerFactor = Math.sin(theta);
+
+                // Bottom/center falls harder, outer parts more outward
+                double downward = -0.45 - centerFactor * 0.5 - RANDOM.nextDouble() * 0.18;
+                double outward = 0.16 - centerFactor * 0.12 + RANDOM.nextDouble() * 0.05;
+
+                double outX = x - centerX;
+                double outZ = z - centerZ;
+                double outLen = Math.max(0.1, Math.sqrt(outX * outX + outZ * outZ));
+
+                skull.setDeltaMovement(new Vec3(
+                        (outX / outLen) * outward,
+                        downward,
+                        (outZ / outLen) * outward
+                ));
+
+                level.addFreshEntity(skull);
+                spawned++;
+            }
         }
     }
 
